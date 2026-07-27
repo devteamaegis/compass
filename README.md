@@ -5,6 +5,8 @@ Every student deserves a roadmap.
 Compass turns a student's goals, schedule, and real-world constraints into a
 personalized step-by-step plan, plus the opportunities and mentors to go with it.
 
+---
+
 ## Running it
 
 ```bash
@@ -12,26 +14,26 @@ npm install
 npm run dev
 ```
 
-The app runs at the URL Vite prints. **It works with no configuration** — without
-Firebase credentials Compass runs in demo mode, storing accounts and answers in
-the browser's `localStorage`. Every screen is fully functional; nothing leaves the
-device. A banner on the auth screens says so.
+**It works with no configuration.** Without Firebase credentials Compass runs in
+demo mode, storing accounts and answers in the browser's `localStorage`. Every
+screen is fully functional; nothing leaves the device. A banner on the auth
+screens says so.
+
+```bash
+npm run dev      # dev server
+npm run build    # production build
+npm run lint     # eslint
+npm run preview  # preview the production build
+```
 
 ### Connecting Firebase
-
-Demo mode exists so the app is reviewable without credentials. For real accounts:
 
 1. In the [Firebase console](https://console.firebase.google.com/), open your
    project → **Project settings** → **General** → **Your apps** → web app →
    **SDK setup and configuration**.
 2. Enable **Authentication → Sign-in method → Email/Password**.
 3. Create a **Firestore** database.
-4. Copy `.env.example` to `.env` and fill in the values:
-
-```bash
-cp .env.example .env
-```
-
+4. `cp .env.example .env` and fill in the values.
 5. Restart the dev server.
 
 `isFirebaseConfigured` in `src/firebase/firebase.js` flips automatically and the
@@ -43,7 +45,7 @@ demo backend stops being used. No other code changes.
 
 #### Firestore rules
 
-Students should only ever read and write their own document:
+Students must only ever read and write their own document:
 
 ```
 rules_version = '2';
@@ -56,63 +58,317 @@ service cloud.firestore {
 }
 ```
 
-## How personalization works
+---
 
-Compass never hand-writes content per career. There are two tagged catalogs and
-two ranking functions; everything a student sees is those catalogs filtered
-against their profile.
+# Architecture
 
-| Piece | File | What it does |
-| --- | --- | --- |
-| Field taxonomy | `src/lib/careerFields.js` | The shared vocabulary. Maps free-text careers, subjects, hobbies, and scenario answers onto ranked field ids. |
-| Capacity model | `src/lib/capacity.js` | Derives free hours per week from the schedule and barriers, then a per-horizon task budget. |
-| Roadmap engine | `src/lib/roadmap.js` | Scores `data/roadmapTemplates.js` against grade, fields, and barriers; trims to the budget. |
-| Recommendations | `src/lib/recommend.js` | Ranks `data/opportunities.js` and `data/mentors.js`, with a plain-language reason per card. |
+## The core idea
 
-Adding an opportunity, mentor, or roadmap step means adding one tagged entry to
-the relevant file in `src/data/` — never a new page or a per-career list. An entry
-can carry several field tags at once, so one science fair reaches engineering,
-environmental science, and chemistry students alike.
+**Everything personalized is derived from one student profile.**
 
-The roadmap is **derived, never stored**. It is recomputed from the profile on
-every render, so updating a schedule or goal in `/profile` immediately rebuilds
-the roadmap, the opportunity feed, and the mentor matches. Only student *answers*
-and *progress* are persisted.
+The roadmap, opportunity ranking, mentor matches, and dashboard are all pure
+functions of that single document. None of them is stored. They are recomputed on
+every render, which means the four features can never drift out of sync with each
+other or go stale relative to what the student has told us.
 
-### Sizing to real life
+Only two things persist: the student's **answers** and their **progress**.
 
-`weeklyFreeHours()` parses hours out of the schedule answers and subtracts
-time-costly barriers. A student with 2 free hours gets 1 task this week; one with
-14 gets 3, plus deeper semester and year goals. Tasks that assume a car are
-demoted for students who said transportation is hard, and tasks that cost money
-are demoted for students who cited financial concerns.
+```mermaid
+flowchart TD
+    A[Onboarding answers] --> P[(Student profile<br/>Firestore or localStorage)]
+    E[Profile edits] --> P
+    G[Task checkboxes<br/>Saved opportunities] --> P
+    P --> C[AuthProvider<br/>single source of truth]
+    C --> R[generateRoadmap]
+    C --> O[rankOpportunities]
+    C --> M[rankMentors]
+    R --> D[Dashboard]
+    R --> RM[Roadmap page]
+    O --> OP[Opportunity feed]
+    M --> MP[Mentors page]
+    O --> D
+    M --> D
+```
 
-## Routes
+The practical consequence: editing a schedule field in `/profile` and hitting save
+rebuilds the roadmap, re-ranks all 38 opportunities, and re-sorts the mentors —
+with no invalidation logic, no refresh, and no chance of a stale cache, because
+there is no cache.
+
+## Layers
+
+```
+src/
+├── firebase/firebase.js      Config + isFirebaseConfigured flag
+├── services/                 Backend boundary — the ONLY place Firebase is touched
+│   ├── studentService.js       One API the whole app calls
+│   └── demoBackend.js          localStorage stand-in when unconfigured
+├── context/                  Auth + profile state
+│   ├── AuthProvider.jsx        Owns user, profile, derived roadmap
+│   └── AuthContext.jsx         Context + useAuth hook
+├── lib/                      Pure logic — no React, no I/O, trivially testable
+│   ├── careerFields.js         Shared taxonomy; free text → ranked field ids
+│   ├── capacity.js             Schedule + barriers → free hours → task budget
+│   ├── roadmap.js              Template scoring → four time horizons
+│   ├── recommend.js            Opportunity + mentor ranking
+│   └── authErrors.js           Firebase error codes → plain language
+├── data/                     Tagged catalogs — the content layer
+│   ├── opportunities.js        38 real programs
+│   ├── roadmapTemplates.js     ~70 task templates
+│   └── mentors.js              Mentor profiles (MVP samples)
+├── components/               Presentational, mostly stateless
+├── pages/                    One per route
+└── styles/                   index.css = design tokens; rest compose them
+```
+
+Two rules keep this honest:
+
+- **No page imports `firebase/*`.** Everything goes through `services/studentService.js`.
+  That single boundary is what lets demo mode be a drop-in substitute.
+- **Nothing in `lib/` imports React.** These are pure functions over a profile
+  object, which is why they can be tested without a renderer or a browser.
+
+## How personalization actually works
+
+There are no per-career pages. There are two tagged catalogs and two ranking
+functions, and everything a student sees is those catalogs filtered against their
+profile.
+
+### 1. Field taxonomy — `lib/careerFields.js`
+
+The shared vocabulary that ties onboarding answers to content. `resolveFields()`
+turns a profile into a **ranked** list of field ids, weighting explicit choices
+above inferred ones:
+
+| Signal | Weight |
+| --- | --- |
+| Selected career field | 10 |
+| Dream job (keyword-matched from free text) | 8 |
+| Interests | 5 |
+| Scenario card answers | 4 |
+| Favorite subjects | 3 |
+| Hobbies | 2 |
+
+A student who names a career *and* answers the exploration questions gets a
+roadmap weighted toward the career without discarding the rest. A student who
+only says "undecided" still comes out with concrete fields to work from — which
+is the whole point of the exploration step.
+
+### 2. Capacity — `lib/capacity.js`
+
+The part most college advice skips. `weeklyFreeHours()` parses hour counts out of
+the free-text schedule answers ("Grocery store, 14 hrs/week") and subtracts
+time-costly barriers, floored at 2 so nobody gets an empty plan:
+
+```
+14 baseline − committed hours − barrier cost  →  free hours
+```
+
+That number becomes a per-horizon task budget:
+
+| Free hours | Load | Week | Month | Semester | Year |
+| --- | --- | --- | --- | --- | --- |
+| ≤ 3 | light | 1 | 2 | 2 | 3 |
+| ≤ 7 | moderate | 2 | 3 | 3 | 4 |
+| > 7 | full | 3 | 4 | 4 | 5 |
+
+Measured effect: an 11th grader with a 14 hr/week job and 10 hrs of caregiving
+gets **8 steps** and *"your schedule is packed."* Remove those commitments and the
+same student gets **14 steps** and *"you have room to take on more."*
+
+### 3. Roadmap — `lib/roadmap.js` + `data/roadmapTemplates.js`
+
+Every template is tagged with `grades`, `fields`, `horizon`, `priority`, and the
+barriers it helps with. Scoring:
+
+```
+score = priority
+      + centrality of the matched field to this student   (0–6)
+      + 3 per barrier this task specifically helps with
+      − 5 if it needs travel and transportation is hard
+      − 4 if it costs money and finances are a concern
+```
+
+Tasks with no `fields` are universal (FAFSA, SAT prep, recommendation letters).
+Tasks marked `exploratory` are suppressed once a student has more than two clear
+fields — they exist for students who haven't landed anywhere yet.
+
+Sorting is deterministic with an id tiebreak, so the same profile always produces
+the same roadmap. That matters because completion state is stored against task
+ids; a non-deterministic roadmap would orphan a student's progress.
+
+### 4. Opportunities and mentors — `lib/recommend.js`
+
+`rankOpportunities()` scores the whole catalog and returns it with a
+human-readable reason attached to each entry, because *"why am I seeing this?"* is
+the difference between a feed that feels personalized and one that feels random.
+
+Notable weights:
+
+- **Field overlap breadth** — an opportunity matching two of a student's fields
+  outranks one clipping a single tag. Without this, an architecture event
+  outranked a science fair for an environmental engineering student.
+- **Near-miss grades are demoted, not hidden**, so a 10th grader can see what's
+  coming in 11th.
+- **Summer programs are exempt from the weekly-hours check** — they run 40 hrs/week
+  but only when school is out.
+- Free/paid programs and virtual formats are boosted for students citing
+  financial or transportation barriers.
+
+`rankMentors()` weights **shared lived experience as heavily as career overlap**.
+The barrier ids collected during onboarding intentionally line up with mentor
+`experiences` ids, so the join is direct. That's the premise of the feature, not a
+tiebreaker.
+
+## Adding content
+
+This is the part designed to scale without engineering. One tagged entry, never a
+new page:
+
+<details>
+<summary>Add an opportunity — <code>src/data/opportunities.js</code></summary>
+
+```js
+{
+  id: "unique-slug",
+  title: "Program Name",
+  category: "scholarship",        // see CATEGORIES
+  org: "Who runs it",
+  grades: [10, 11, 12],
+  fields: ["engineering", "science"],   // ids from careerFields.js; [] = everyone
+  location: "Virtual",
+  cost: "Free",                  // "free"/"paid"/"waiver" boosts for financial barriers
+  weeklyHours: 4,
+  deadline: "Applications close in February",
+  url: "https://…",
+  description: "One or two sentences a student would actually read.",
+  tags: ["free", "virtual"],
+  barrierFit: ["financial", "transportation"],
+}
+```
+
+An entry can carry several field tags at once, so one science fair reaches
+engineering, environmental science, and chemistry students alike. That is why the
+catalog stays small while coverage stays broad.
+</details>
+
+<details>
+<summary>Add a roadmap step — <code>src/data/roadmapTemplates.js</code></summary>
+
+```js
+t({
+  id: "unique-slug",
+  title: "What to do",
+  detail: "Why, and how to actually start.",
+  horizon: "month",              // week | month | semester | year
+  grades: [9, 10],
+  fields: ["healthcare"],        // omit for a universal task
+  priority: 8,                   // higher wins when the budget forces a cut
+  hours: 2,
+  needsTravel: false,
+  barrierBoost: ["first_gen"],
+})
+```
+</details>
+
+<details>
+<summary>Add a mentor — <code>src/data/mentors.js</code></summary>
+
+Match the existing shape. `experiences` must use ids from `SHARED_EXPERIENCES`,
+which mirror the onboarding barrier ids — that alignment is what makes matching
+work.
+
+These entries are **illustrative MVP samples, not real people**, and the Mentors
+page labels them as such. To go live, replace the array with a Firestore
+`mentors` collection of the same shape; `rankMentors()` needs no changes.
+</details>
+
+## Profile schema
+
+The single document at `students/{uid}`:
+
+```js
+{
+  uid, email, firstName, lastName,
+  grade, school, state, specialPrograms: [],
+
+  // Goals
+  careerGoals: [],        // field ids
+  dreamJob: "",           // free text, keyword-matched
+  collegeGoal: "",
+  undecided: false,
+
+  // Exploration (only when undecided)
+  favoriteSubjects: [], hobbies: [], scenarios: [],
+
+  // Schedule — free text, hours parsed out
+  schedule: { schoolHours, clubs, sports, extracurriculars, job, familyResponsibilities },
+
+  // Private, drives both content and pacing
+  barriers: [], otherBarrier: "",
+
+  // Progress
+  onboardingComplete: false,
+  completedTasks: [],            // roadmap template ids
+  savedOpportunities: [],
+  completedOpportunities: [],
+  dismissedOpportunities: [],
+  mentorRequests: [],
+
+  createdAt, updatedAt,
+}
+```
+
+All writes go through `updateProfile()` or `toggleInList()` on the auth context,
+which merge-write and update local state in the same step.
+
+## Routing and flow
+
+`ProtectedRoute` enforces the intended progression, so nobody reaches a
+personalized screen before Compass has anything to personalize with.
+
+```mermaid
+flowchart LR
+    L["/"] --> S["/signup"]
+    S --> ON["/onboarding"]
+    ON --> LO["/loading"]
+    LO --> D["/dashboard"]
+    D --> RM["/roadmap"]
+    D --> OP["/opportunities"]
+    D --> MN["/mentors"]
+    D --> PR["/profile"]
+    PR -.->|rebuilds| D
+```
 
 | Route | Access |
 | --- | --- |
-| `/` | Public landing page |
+| `/` | Public |
 | `/signup`, `/login`, `/forgot-password` | Public; redirect away if signed in |
-| `/onboarding` | Signed in, onboarding not yet complete |
+| `/onboarding` | Signed in, onboarding incomplete |
 | `/loading` | Roadmap generation handoff |
 | `/dashboard` | Signed in + onboarded — the home screen |
 | `/roadmap`, `/opportunities`, `/mentors`, `/profile` | Signed in + onboarded |
 
-`ProtectedRoute` enforces the order, so nobody reaches a personalized screen
-before Compass has anything to personalize with.
+Two ordering hazards are handled explicitly, both found by walking the flow in a
+browser:
 
-## Mentor profiles
+- **Account creation seeds the profile into context directly** rather than waiting
+  for the auth listener. The listener can fire before the profile write lands, and
+  a signed-in user with a null profile would slip past the onboarding gate.
+- **`toggleInList` reads from a ref, not state.** Two quick clicks would otherwise
+  both read the same stale profile and the second would overwrite the first.
 
-The entries in `src/data/mentors.js` are **illustrative samples for the MVP, not
-real people**, and the Mentors page labels them as such. Replace the array with a
-Firestore `mentors` collection of the same shape when real mentors are onboarded;
-`rankMentors()` needs no changes.
+## Design system
 
-## Scripts
+`src/index.css` holds the tokens — color, type scale, spacing, radius, shadow,
+easing — plus the shared primitives (`.btn`, `.card`, `.input`, `.tag`, `.alert`,
+`.page`). Page stylesheets compose these and never redefine color or spacing.
 
-```bash
-npm run dev      # dev server
-npm run build    # production build
-npm run lint     # eslint
-npm run preview  # preview the production build
-```
+`src/styles/components.css` holds the cross-page components: progress bars, choice
+cards, chips, task lists, opportunity and mentor cards.
+
+Responsive to 375px with no horizontal overflow. Motion is subtle and respects
+`prefers-reduced-motion`.
+
+> Note: the original Vite starter pinned `#root` to a fixed `1126px` with side
+> borders. That was the cause of the narrow, caged layout — removed.
