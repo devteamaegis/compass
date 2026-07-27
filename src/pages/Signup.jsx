@@ -1,14 +1,31 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-} from "firebase/auth";
-import { auth } from "../firebase/firebase";
-import "../styles/Signup.css";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { friendlyAuthError } from "../lib/authErrors";
+import DemoBanner from "../components/DemoBanner";
+import "../styles/Auth.css";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Validate everything locally before hitting the network, so students get an
+ * instant answer for the mistakes we can catch ourselves, and Firebase only has
+ * to tell us about the one thing we can't know — whether the email is taken.
+ */
+function validate(form) {
+  if (!form.firstName.trim()) return "Please enter your first name.";
+  if (!form.lastName.trim()) return "Please enter your last name.";
+  if (!form.email.trim()) return "Please enter your email address.";
+  if (!EMAIL_PATTERN.test(form.email.trim())) return "That doesn't look like a valid email address.";
+  if (!form.password) return "Please choose a password.";
+  if (form.password.length < 6) return "Password must be at least 6 characters.";
+  if (form.password !== form.confirmPassword) return "Passwords do not match.";
+  return "";
+}
 
 function Signup() {
   const navigate = useNavigate();
+  const { user, loading, needsOnboarding, register } = useAuth();
 
   const [form, setForm] = useState({
     firstName: "",
@@ -17,110 +34,134 @@ function Signup() {
     password: "",
     confirmPassword: "",
   });
-
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleChange = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  if (!loading && user) {
+    return <Navigate to={needsOnboarding ? "/onboarding" : "/dashboard"} replace />;
+  }
+
+  const update = (field) => (event) => {
+    setForm((prev) => ({ ...prev, [field]: event.target.value }));
     setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-    if (!form.firstName || !form.lastName || !form.email) {
-      setError("Please fill out all fields.");
+    const problem = validate(form);
+    if (problem) {
+      setError(problem);
       return;
     }
 
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords don't match.");
-      return;
-    }
-
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-
-    setLoading(true);
-
+    setSubmitting(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        form.email,
-        form.password
-      );
-
-      await updateProfile(userCredential.user, {
-        displayName: `${form.firstName} ${form.lastName}`,
-      });
-
-      navigate("/questionnaire");
+      await register(form);
+      navigate("/onboarding", { replace: true });
     } catch (err) {
-      if (err.code === "auth/email-already-in-use") {
-        setError("Email is already associated with an account.");
-      } else if (err.code === "auth/invalid-email") {
-        setError("That email address looks invalid.");
-      } else if (err.code === "auth/weak-password") {
-        setError("Password is too weak.");
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(friendlyAuthError(err));
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
+  const passwordsMismatch =
+    form.confirmPassword.length > 0 && form.password !== form.confirmPassword;
+
   return (
-    <main className="signup">
-      <Link to="/" className="back-home">🧭 Compass</Link>
-      <h1>Create your Compass account</h1>
-      <p>Start building your personalized roadmap.</p>
+    <main className="auth">
+      <div className="auth-panel">
+        <Link to="/" className="auth-brand">
+          <span aria-hidden="true">🧭</span> Compass
+        </Link>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="First Name"
-          value={form.firstName}
-          onChange={(e) => handleChange("firstName", e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Last Name"
-          value={form.lastName}
-          onChange={(e) => handleChange("lastName", e.target.value)}
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={(e) => handleChange("email", e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={(e) => handleChange("password", e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Confirm Password"
-          value={form.confirmPassword}
-          onChange={(e) => handleChange("confirmPassword", e.target.value)}
-        />
+        <DemoBanner />
 
-        {error && <p className="error-text">{error}</p>}
+        <h1>Create your account</h1>
+        <p className="auth-sub">Two minutes of setup, then your roadmap.</p>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating account..." : "Create Account"}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="firstName">First name</label>
+              <input
+                id="firstName"
+                className="input"
+                autoComplete="given-name"
+                value={form.firstName}
+                onChange={update("firstName")}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="lastName">Last name</label>
+              <input
+                id="lastName"
+                className="input"
+                autoComplete="family-name"
+                value={form.lastName}
+                onChange={update("lastName")}
+              />
+            </div>
+          </div>
 
-      <p className="already-account">
-        Already have an account? <Link to="/login">Sign in</Link>
-      </p>
+          <div className="field">
+            <label htmlFor="signup-email">Email</label>
+            <input
+              id="signup-email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={update("email")}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="signup-password">Password</label>
+            <input
+              id="signup-password"
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={update("password")}
+            />
+            <p className="hint">At least 6 characters.</p>
+          </div>
+
+          <div className="field">
+            <label htmlFor="confirm-password">Confirm password</label>
+            <input
+              id="confirm-password"
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              value={form.confirmPassword}
+              onChange={update("confirmPassword")}
+              aria-invalid={passwordsMismatch}
+            />
+            {passwordsMismatch && <p className="hint hint-error">Passwords do not match.</p>}
+          </div>
+
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? "Creating account…" : "Create account"}
+          </button>
+        </form>
+
+        <p className="auth-alt">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
+      </div>
+
+      <aside className="auth-aside">
+        <blockquote>
+          Compass asks about your schedule and your barriers because a plan that
+          ignores your real life isn't a plan.
+        </blockquote>
+      </aside>
     </main>
   );
 }

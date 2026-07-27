@@ -1,31 +1,61 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthProvider";
 import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import LandingPage from "./pages/LandingPage";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import Questionnaire from "./pages/Questionnaire";
+import ForgotPassword from "./pages/ForgotPassword";
+import Onboarding from "./pages/Onboarding";
+import Loading from "./pages/Loading";
 import Dashboard from "./pages/Dashboard";
-import Profile from "./pages/Profile";
+import Roadmap from "./pages/Roadmap";
 import Opportunities from "./pages/Opportunities";
 import Mentors from "./pages/Mentors";
-import Loading from "./pages/Loading";
+import Profile from "./pages/Profile";
 
+// The flow is deliberate: land -> sign up -> onboarding -> roadmap -> dashboard
+// as home. ProtectedRoute enforces it so nobody reaches a personalized screen
+// before Compass has anything to personalize with.
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/questionnaire" element={<Questionnaire />} />
-        <Route path="/loading" element={<Loading />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/opportunities" element={<Opportunities />} />
-        <Route path="/mentors" element={<Mentors />} />
-      </Routes>
+      <AuthProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+
+          {/* Onboarding is behind auth but ahead of the onboarding gate itself. */}
+          <Route
+            path="/onboarding"
+            element={
+              <ProtectedRoute requireOnboarding={false}>
+                <Onboarding />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/loading"
+            element={
+              <ProtectedRoute>
+                <Loading />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/roadmap" element={<ProtectedRoute><Roadmap /></ProtectedRoute>} />
+          <Route path="/opportunities" element={<ProtectedRoute><Opportunities /></ProtectedRoute>} />
+          <Route path="/mentors" element={<ProtectedRoute><Mentors /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

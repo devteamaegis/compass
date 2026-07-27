@@ -1,131 +1,109 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import {
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-} from "firebase/auth";
-import { auth } from "../firebase/firebase";
-import "../styles/Signup.css";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { signIn } from "../services/studentService";
+import { friendlyAuthError } from "../lib/authErrors";
+import DemoBanner from "../components/DemoBanner";
+import "../styles/Auth.css";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user, loading, needsOnboarding } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // Already signed in — send them where they were headed rather than showing a
+  // login form they don't need.
+  if (!loading && user) {
+    const target = needsOnboarding ? "/onboarding" : location.state?.from || "/dashboard";
+    return <Navigate to={target} replace />;
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
 
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setError("Please enter your email and password.");
       return;
     }
 
-    setLoading(true);
-
+    setSubmitting(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      navigate("/dashboard");
+      await signIn({ email, password });
+      // AuthProvider picks up the session; ProtectedRoute routes onward to
+      // onboarding or the dashboard depending on what's finished.
+      navigate(location.state?.from || "/dashboard", { replace: true });
     } catch (err) {
-      console.error(err);
-
-      switch (err.code) {
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-          setError("Incorrect email or password.");
-          break;
-
-        case "auth/user-not-found":
-          setError("No account exists with that email.");
-          break;
-
-        case "auth/too-many-requests":
-          setError("Too many login attempts. Try again later.");
-          break;
-
-        default:
-          setError(err.message);
-      }
-    }
-
-    setLoading(false);
-  };
-
-  const handleForgotPassword = async () => {
-    setError("");
-
-    if (!email) {
-      setError("Enter your email first.");
-      return;
-    }
-
-    try {
-      await sendPasswordResetEmail(auth, email);
-      alert("Password reset email sent! Check your inbox.");
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
+      setError(friendlyAuthError(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <main className="signup">
-      <Link to="/" className="back-home">
-        🧭 Compass
-      </Link>
+    <main className="auth">
+      <div className="auth-panel">
+        <Link to="/" className="auth-brand">
+          <span aria-hidden="true">🧭</span> Compass
+        </Link>
 
-      <h1>Welcome back</h1>
-      <p>Sign in to continue your roadmap.</p>
+        <DemoBanner />
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <h1>Welcome back</h1>
+        <p className="auth-sub">Sign in to pick up your roadmap.</p>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setError(""); }}
+            />
+          </div>
 
-        {error && <p className="error-text">{error}</p>}
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              className="input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+            />
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing In..." : "Sign In"}
-        </button>
-      </form>
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
 
-      <p
-        style={{
-          textAlign: "center",
-          marginTop: "15px",
-        }}
-      >
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          style={{
-            background: "none",
-            border: "none",
-            color: "#4fc3f7",
-            cursor: "pointer",
-            fontSize: "15px",
-          }}
-        >
-          Forgot Password?
-        </button>
-      </p>
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
 
-      <p className="already-account">
-        Don't have an account? <Link to="/signup">Sign up</Link>
-      </p>
+        <div className="auth-links">
+          <Link to="/forgot-password">Forgot your password?</Link>
+        </div>
+
+        <p className="auth-alt">
+          Don't have an account? <Link to="/signup">Create one</Link>
+        </p>
+      </div>
+
+      <aside className="auth-aside">
+        <blockquote>
+          Every student deserves a roadmap — not just the ones whose parents already
+          know the way.
+        </blockquote>
+      </aside>
     </main>
   );
 }

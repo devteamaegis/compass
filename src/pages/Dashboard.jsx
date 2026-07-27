@@ -1,131 +1,171 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth, db } from "../firebase/firebase";
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import ProgressBar from "../components/ProgressBar";
+import TaskItem from "../components/TaskItem";
+import { todaysTasks } from "../lib/roadmap";
+import { rankOpportunities, rankMentors, mentorReason } from "../lib/recommend";
+import { CATEGORY_LABELS } from "../data/opportunities";
 import "../styles/Dashboard.css";
 
 function Dashboard() {
-  const [studentData, setStudentData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const { profile, roadmap, progress, toggleInList } = useAuth();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        navigate("/login");
-        return;
-      }
+  // Memoized because a fresh `|| []` on every render would re-run the ranking
+  // below each time.
+  const completed = useMemo(() => profile?.completedTasks || [], [profile]);
+  const dismissed = useMemo(() => profile?.dismissedOpportunities || [], [profile]);
 
-      try {
-        const docRef = doc(db, "students", user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setStudentData(docSnap.data());
-        }
-      } catch (err) {
-        console.error("Error loading dashboard:", err);
-      } finally {
-        setLoading(false);
-      }
-    });
+  // Everything below is derived from the profile, so completing a task or
+  // editing the schedule updates the whole page on the next render.
+  const upNext = useMemo(
+    () => (roadmap ? todaysTasks(roadmap, completed, 3) : []),
+    [roadmap, completed]
+  );
 
-    return () => unsubscribe();
-  }, [navigate]);
+  const topOpportunities = useMemo(
+    () => rankOpportunities(profile || {}).filter((o) => !dismissed.includes(o.id)).slice(0, 3),
+    [profile, dismissed]
+  );
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    navigate("/");
-  };
+  const topMentor = useMemo(() => rankMentors(profile || {})[0], [profile]);
 
-  if (loading) {
-    return (
-      <main className="dashboard">
-        <p>Loading your dashboard...</p>
-      </main>
-    );
-  }
+  if (!roadmap) return null;
 
-  if (!studentData) {
-    return (
-      <main className="dashboard">
-        <p>We couldn't find your profile. Let's build your roadmap.</p>
-        <button className="primary-btn" onClick={() => navigate("/questionnaire")}>
-          Start Onboarding
-        </button>
-      </main>
-    );
-  }
+  const weekTasks = roadmap.horizons.find((h) => h.id === "week")?.tasks || [];
+  const later = roadmap.horizons.filter((h) => h.id !== "week");
 
   return (
-    <main className="dashboard">
-      <div className="dash-header">
+    <main className="page dashboard">
+      <header className="dash-hero card animate-in">
         <div>
-          <h1>Welcome back, {studentData.firstName}!</h1>
-          <p className="goal-sub">
-            {studentData.careerGoals?.[0] || "Exploring your path"}
+          <p className="dash-eyebrow">Welcome back, {profile.firstName || "student"} 👋</p>
+          <h1>{roadmap.goal}</h1>
+          <p className="dash-goal-sub">
+            Grade {roadmap.grade}
+            {roadmap.fieldLabels.length > 0 && ` · ${roadmap.fieldLabels.join(" · ")}`}
           </p>
         </div>
-        <button className="logout-btn" onClick={handleLogout}>Log Out</button>
+
+        <div className="dash-progress">
+          <ProgressBar
+            percent={progress.percent}
+            label={`${progress.completed} of ${progress.total} steps done`}
+            size="lg"
+          />
+          <p className="dash-capacity">{roadmap.capacity.message}</p>
+        </div>
+      </header>
+
+      <div className="dash-grid">
+        <section className="dash-main">
+          <div className="card">
+            <div className="section-title">
+              <h2>Do this next</h2>
+              <Link to="/roadmap" className="btn btn-ghost btn-sm">Full roadmap →</Link>
+            </div>
+
+            {upNext.length > 0 ? (
+              <ul className="task-list">
+                {upNext.map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    done={false}
+                    onToggle={(id) => toggleInList("completedTasks", id)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <div className="empty-state">
+                <h3>Everything's checked off 🎉</h3>
+                <p>Update your goals or schedule and Compass will build the next set.</p>
+                <Link to="/profile" className="btn btn-secondary btn-sm">Update my profile</Link>
+              </div>
+            )}
+          </div>
+
+          <div className="card">
+            <div className="section-title">
+              <h2>Your roadmap</h2>
+              <Link to="/roadmap" className="btn btn-ghost btn-sm">View all →</Link>
+            </div>
+
+            <div className="horizon-preview">
+              <div className="horizon-col">
+                <h4>This Week</h4>
+                <ul>
+                  {weekTasks.map((task) => (
+                    <li key={task.id} className={completed.includes(task.id) ? "done" : ""}>
+                      {task.title}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {later.map((horizon) => (
+                <div className="horizon-col" key={horizon.id}>
+                  <h4>{horizon.label}</h4>
+                  <ul>
+                    {horizon.tasks.slice(0, 3).map((task) => (
+                      <li key={task.id} className={completed.includes(task.id) ? "done" : ""}>
+                        {task.title}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <aside className="dash-side">
+          <div className="card">
+            <div className="section-title">
+              <h2>Opportunities for you</h2>
+            </div>
+
+            <ul className="mini-list">
+              {topOpportunities.map((opp) => (
+                <li key={opp.id}>
+                  <span className="tag tag-neutral">{CATEGORY_LABELS[opp.category]}</span>
+                  <p className="mini-title">{opp.title}</p>
+                  <p className="mini-meta">{opp.deadline}</p>
+                </li>
+              ))}
+            </ul>
+
+            <Link to="/opportunities" className="btn btn-secondary btn-block btn-sm">
+              View all opportunities
+            </Link>
+          </div>
+
+          {topMentor && (
+            <div className="card">
+              <div className="section-title">
+                <h2>Mentor match</h2>
+              </div>
+
+              <p className="mini-title">{topMentor.name}</p>
+              <p className="mini-meta">{topMentor.role}</p>
+              <p className="mentor-preview-reason">{mentorReason(topMentor)}</p>
+
+              <Link to="/mentors" className="btn btn-secondary btn-block btn-sm">
+                View all mentors
+              </Link>
+            </div>
+          )}
+
+          <div className="card dash-nudge">
+            <h4>Changed something?</h4>
+            <p className="muted">
+              Update your schedule, goals, or barriers and Compass rebuilds your roadmap
+              and recommendations right away.
+            </p>
+            <Link to="/profile" className="btn btn-ghost btn-sm">Edit my profile →</Link>
+          </div>
+        </aside>
       </div>
-
-      <section className="dash-grid">
-        <div className="dash-card roadmap-card">
-          <h2>Your Roadmap</h2>
-          <div className="timeline">
-            <div className="timeline-group">
-              <h3>This Week</h3>
-              <ul>
-                <li className="task current">Research 3 {studentData.careerGoals?.[0] || "career"} paths</li>
-                <li className="task current">Explore a club related to {studentData.interests?.[0] || "your interests"}</li>
-              </ul>
-            </div>
-            <div className="timeline-group">
-              <h3>This Month</h3>
-              <ul>
-                <li className="task future">Build a resume</li>
-                <li className="task future">Log volunteer hours</li>
-              </ul>
-            </div>
-            <div className="timeline-group">
-              <h3>This School Year</h3>
-              <ul>
-                <li className="task future">Apply for summer programs</li>
-                <li className="task future">Meet with a mentor</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="dash-side">
-          <div className="dash-card">
-            <h2>Your Interests</h2>
-            <div className="tag-list">
-              {studentData.interests?.length
-                ? studentData.interests.map((i) => <span key={i} className="tag">{i}</span>)
-                : <p>None selected yet</p>}
-            </div>
-          </div>
-
-          <div className="dash-card">
-            <h2>Career Goals</h2>
-            <div className="tag-list">
-              {studentData.careerGoals?.length
-                ? studentData.careerGoals.map((c) => <span key={c} className="tag">{c}</span>)
-                : <p>None selected yet</p>}
-            </div>
-          </div>
-
-          <div className="dash-card">
-            <h2>Compass Is Finding You</h2>
-            <div className="tag-list">
-              {studentData.compassGoals?.length
-                ? studentData.compassGoals.map((g) => <span key={g} className="tag gold">{g}</span>)
-                : <p>None selected yet</p>}
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }

@@ -1,31 +1,144 @@
-import "../styles/Opportunities.css";
+import { useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import OpportunityCard from "../components/OpportunityCard";
+import { rankOpportunities } from "../lib/recommend";
+import { CATEGORIES } from "../data/opportunities";
+import "../styles/Feed.css";
 
-const SAMPLE_OPPORTUNITIES = [
-  { title: "STEM Summer Scholars Program", category: "Engineering", grades: "10-12", location: "Virtual", cost: "Free" },
-  { title: "Local Hospital Volunteer Program", category: "Healthcare", grades: "9-12", location: "In-person", cost: "Free" },
-  { title: "First-Gen College Scholarship Fund", category: "Scholarship", grades: "11-12", location: "N/A", cost: "N/A" },
-  { title: "Youth Robotics Club", category: "Engineering", grades: "9-12", location: "In-person", cost: "Free" },
-  { title: "Community Business Pitch Competition", category: "Business", grades: "9-12", location: "In-person", cost: "Free" },
+const VIEWS = [
+  { id: "recommended", label: "Recommended" },
+  { id: "saved", label: "Saved" },
+  { id: "completed", label: "Completed" },
 ];
 
 function Opportunities() {
-  return (
-    <main className="opportunities">
-      <h1>Opportunities For You</h1>
-      <p className="sub">Scholarships, programs, and events picked for your goals.</p>
+  const { profile, toggleInList } = useAuth();
+  const [view, setView] = useState("recommended");
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
 
-      <div className="opp-grid">
-        {SAMPLE_OPPORTUNITIES.map((opp) => (
-          <div className="opp-card" key={opp.title}>
-            <span className="opp-category">{opp.category}</span>
-            <h3>{opp.title}</h3>
-            <p>Grades: {opp.grades}</p>
-            <p>Location: {opp.location}</p>
-            <p>Cost: {opp.cost}</p>
-            <button>Learn More</button>
-          </div>
+  // Memoized because a fresh `|| []` on every render would invalidate the
+  // filtered list below on every keystroke in the search box.
+  const saved = useMemo(() => profile?.savedOpportunities || [], [profile]);
+  const completed = useMemo(() => profile?.completedOpportunities || [], [profile]);
+  const dismissed = useMemo(() => profile?.dismissedOpportunities || [], [profile]);
+
+  // One catalog, ranked against this student's profile. Filters narrow the same
+  // ranked list rather than swapping in a different data source.
+  const ranked = useMemo(() => rankOpportunities(profile || {}), [profile]);
+
+  const visible = useMemo(() => {
+    let list = ranked;
+
+    if (view === "saved") list = list.filter((o) => saved.includes(o.id));
+    else if (view === "completed") list = list.filter((o) => completed.includes(o.id));
+    else list = list.filter((o) => !dismissed.includes(o.id));
+
+    if (category !== "all") list = list.filter((o) => o.category === category);
+
+    const q = query.trim().toLowerCase();
+    if (q) {
+      list = list.filter((o) =>
+        [o.title, o.org, o.description, ...o.tags].join(" ").toLowerCase().includes(q)
+      );
+    }
+
+    return list;
+  }, [ranked, view, category, query, saved, completed, dismissed]);
+
+  const availableCategories = useMemo(() => {
+    const present = new Set(ranked.map((o) => o.category));
+    return CATEGORIES.filter((c) => present.has(c.id));
+  }, [ranked]);
+
+  return (
+    <main className="page feed">
+      <header className="page-head">
+        <h1>Opportunities for you</h1>
+        <p className="sub">
+          Filtered from one shared catalog against your grade, interests, schedule, and
+          barriers — so what you see here is actually open to you.
+        </p>
+      </header>
+
+      <div className="feed-controls card">
+        <div className="segmented" role="tablist">
+          {VIEWS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={view === item.id}
+              className={`segment ${view === item.id ? "active" : ""}`}
+              onClick={() => setView(item.id)}
+            >
+              {item.label}
+              {item.id === "saved" && saved.length > 0 && ` (${saved.length})`}
+              {item.id === "completed" && completed.length > 0 && ` (${completed.length})`}
+            </button>
+          ))}
+        </div>
+
+        <input
+          className="input feed-search"
+          type="search"
+          placeholder="Search opportunities…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search opportunities"
+        />
+      </div>
+
+      <div className="chip-row feed-chips">
+        <button
+          type="button"
+          className={`chip ${category === "all" ? "selected" : ""}`}
+          onClick={() => setCategory("all")}
+        >
+          All
+        </button>
+        {availableCategories.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className={`chip ${category === c.id ? "selected" : ""}`}
+            onClick={() => setCategory(c.id)}
+          >
+            <span aria-hidden="true">{c.icon}</span> {c.label}
+          </button>
         ))}
       </div>
+
+      <p className="feed-count muted">
+        {visible.length} {visible.length === 1 ? "opportunity" : "opportunities"}
+      </p>
+
+      {visible.length > 0 ? (
+        <div className="feed-grid">
+          {visible.map((opp) => (
+            <OpportunityCard
+              key={opp.id}
+              opportunity={opp}
+              saved={saved.includes(opp.id)}
+              completed={completed.includes(opp.id)}
+              onSave={(id) => toggleInList("savedOpportunities", id)}
+              onComplete={(id) => toggleInList("completedOpportunities", id)}
+              onDismiss={(id) => toggleInList("dismissedOpportunities", id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="empty-state card">
+          <h3>Nothing here yet</h3>
+          <p>
+            {view === "saved"
+              ? "Save an opportunity from the Recommended tab and it'll show up here."
+              : view === "completed"
+              ? "Mark something done and it'll move here."
+              : "Try clearing the filters, or update your goals so Compass has more to work with."}
+          </p>
+        </div>
+      )}
     </main>
   );
 }

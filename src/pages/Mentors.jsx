@@ -1,27 +1,57 @@
-import "../styles/Mentors.css";
-
-const SAMPLE_MENTORS = [
-  { name: "Maria G.", career: "Registered Nurse", languages: "English, Spanish", bio: "First-gen college grad who worked nights while caring for younger siblings." },
-  { name: "David K.", career: "Software Engineer", languages: "English", bio: "Started coding through a free library program, now works at a tech startup." },
-  { name: "Amina R.", career: "Civil Engineer", languages: "English, Arabic", bio: "Immigrated at 14, learned English and got into engineering through a mentorship program." },
-];
+import { useMemo } from "react";
+import { useAuth } from "../context/AuthContext";
+import MentorCard from "../components/MentorCard";
+import { rankMentors } from "../lib/recommend";
+import "../styles/Feed.css";
 
 function Mentors() {
-  return (
-    <main className="mentors">
-      <h1>Mentors For You</h1>
-      <p className="sub">People who've walked a similar path.</p>
+  const { profile, toggleInList } = useAuth();
+  const requested = profile?.mentorRequests || [];
 
-      <div className="mentor-grid">
-        {SAMPLE_MENTORS.map((mentor) => (
-          <div className="mentor-card" key={mentor.name}>
-            <div className="mentor-avatar">{mentor.name[0]}</div>
-            <h3>{mentor.name}</h3>
-            <p className="mentor-career">{mentor.career}</p>
-            <p className="mentor-lang">Speaks: {mentor.languages}</p>
-            <p className="mentor-bio">{mentor.bio}</p>
-            <button>Request Introduction</button>
-          </div>
+  // Ranked on shared lived experience as much as career overlap — that's the
+  // premise of the feature, not a tiebreaker.
+  const mentors = useMemo(() => rankMentors(profile || {}), [profile]);
+
+  // Two or more shared experiences, not one — almost every mentor overlaps on
+  // something, so a bare count would say "10 of 10" and mean nothing.
+  const strongMatches = mentors.filter((m) => m.shared.length >= 2);
+
+  return (
+    <main className="page feed">
+      <header className="page-head">
+        <h1>Mentors for you</h1>
+        <p className="sub">
+          Matched on shared experience, not just job titles. Advice lands differently when
+          it comes from someone who started where you are.
+        </p>
+      </header>
+
+      {strongMatches.length > 0 && (
+        <p className="alert alert-info mentor-note">
+          <span aria-hidden="true">🤝</span>
+          <span>
+            {strongMatches.length} of these mentors share two or more experiences with
+            what you told us during onboarding.
+          </span>
+        </p>
+      )}
+
+      <p className="alert alert-info mentor-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>
+          These are sample profiles for the MVP, not real people you can contact yet.
+          Requesting an introduction saves your interest so we know who to recruit first.
+        </span>
+      </p>
+
+      <div className="feed-grid feed-grid-mentors">
+        {mentors.map((mentor) => (
+          <MentorCard
+            key={mentor.id}
+            mentor={mentor}
+            requested={requested.includes(mentor.id)}
+            onRequest={(id) => toggleInList("mentorRequests", id)}
+          />
         ))}
       </div>
     </main>

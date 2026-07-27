@@ -1,24 +1,41 @@
-.loading {
+@import "./components.css";
+
+.loading-screen {
+  flex: 1;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: #f8fafc;
-  color: #1E3A5F;
-  gap: 20px;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  background: linear-gradient(150deg, var(--navy-800), var(--navy-600));
 }
 
-.compass-spin {
-  font-size: 60px;
-  animation: spin 2s linear infinite;
+.loading-inner {
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.loading h1 {
-  font-size: 1.6rem;
+.loading-mark {
+  display: block;
+  font-size: 3.5rem;
+  margin-bottom: var(--sp-4);
+  animation: spin 2.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
 
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.loading-inner h1 { color: #fff; font-size: 1.875rem; margin-bottom: var(--sp-3); }
+
+.loading-beat {
+  min-height: 1.6em;
+  margin-bottom: var(--sp-5);
+  animation: fade-in 0.4s var(--ease);
+}
+
+.loading-inner .progress-track { background: rgba(255, 255, 255, 0.2); }
+.loading-inner .progress-fill { background: #fff; }
+
+.loading-count {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.875rem;
+  margin-top: var(--sp-4);
 }

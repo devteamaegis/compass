@@ -1,0 +1,57 @@
+@import "./components.css";
+
+.roadmap-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-5);
+}
+
+.roadmap-goal-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-4);
+  font-weight: 600;
+  margin-bottom: var(--sp-1);
+}
+
+.roadmap-progress { min-width: 280px; flex: 1; max-width: 360px; }
+
+.roadmap-capacity { font-size: 0.8125rem; margin-top: var(--sp-2); line-height: 1.5; }
+
+.horizons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+
+.horizon-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.horizon-head h2 { font-size: 1.25rem; margin-bottom: 3px; }
+.horizon-head p { font-size: 0.8125rem; line-height: 1.45; }
+
+.horizon-count {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navy-700);
+  background: var(--navy-50);
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+}
+
+.roadmap-footer { text-align: center; }
+.roadmap-footer h3 { margin-bottom: var(--sp-2); }
+.roadmap-footer p { max-width: 60ch; margin: 0 auto var(--sp-4); }

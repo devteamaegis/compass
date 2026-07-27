@@ -3,18 +3,34 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCAAnd9D8BIVVpnxkseu9KVXD9Xvdzf0EU",
-  authDomain: "compass-5e315.firebaseapp.com",
-  projectId: "compass-5e315",
-  storageBucket: "compass-5e315.firebasestorage.app",
-  messagingSenderId: "78762770025",
-  appId: "1:78762770025:web:2a38e1f33ce7dab8432cf8",
-  measurementId: "G-2PG95EW5VD"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+// Without a project id and api key the SDK throws on the first call rather than
+// at init, which is what produced the old `auth/api-key-not-valid` crash. Check
+// up front so the app can fall back to demo mode instead.
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId
+);
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+let auth = null;
+let db = null;
 
-export default app;
+if (isFirebaseConfigured) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+} else if (import.meta.env.DEV) {
+  console.warn(
+    "[Compass] No Firebase config found — running in demo mode. " +
+      "Copy .env.example to .env and fill it in to use real accounts."
+  );
+}
+
+export { auth, db };
