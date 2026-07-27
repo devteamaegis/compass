@@ -2,276 +2,368 @@
 
 .landing { flex: 1; }
 
-.landing section { padding: var(--sp-9) var(--sp-5); }
+.landing > section { padding: var(--sp-10) var(--sp-5); }
 
 .hero-inner,
 .problem-inner,
 .how-inner,
+.horizons-inner,
 .features-inner,
 .cta-inner {
   max-width: var(--page-max);
   margin: 0 auto;
 }
 
-.section-heading { text-align: center; margin-bottom: var(--sp-7); }
-.section-heading p { color: var(--ink-3); margin-top: var(--sp-2); font-size: 1.0625rem; }
+.section-heading { max-width: 46ch; margin-bottom: var(--sp-8); }
+.section-heading .eyebrow { display: block; margin-bottom: var(--sp-3); }
 
-/* ------------------------------------------------------------------ hero -- */
+/* ------------------------------------------------------------------- hero */
 
 .hero {
+  position: relative;
   min-height: calc(100vh - var(--nav-h));
   display: flex;
   align-items: center;
+  padding: var(--sp-9) var(--sp-5) var(--sp-10);
+  overflow: hidden;
   background:
-    radial-gradient(ellipse 60% 50% at 15% 0%, var(--navy-50), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 90% 20%, #fdf6e8, transparent 70%),
-    var(--canvas);
+    radial-gradient(ellipse 70% 55% at 8% -10%, #fbf1e6 0%, transparent 62%),
+    radial-gradient(ellipse 55% 50% at 96% 8%, #f6ece2 0%, transparent 60%),
+    var(--paper);
+}
+
+/* Warm light that follows the pointer. --px/--py are written by usePointerLight;
+   the fallback keeps it centred before the first pointer event and on touch. */
+.hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.4) * 100%),
+    rgba(194, 94, 58, 0.09),
+    transparent 68%
+  );
+  transition: background 0.28s var(--ease);
 }
 
 .hero-inner {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: var(--sp-8);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: var(--sp-9);
   align-items: center;
   width: 100%;
 }
 
 .hero-badge {
-  display: inline-block;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 7px 15px 7px 11px;
   border-radius: var(--r-pill);
-  background: var(--navy-100);
-  color: var(--navy-700);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  margin-bottom: var(--sp-5);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: 560;
+  margin-bottom: var(--sp-6);
 }
 
-.hero-copy h1 {
-  font-size: clamp(2.5rem, 5.4vw, 4rem);
-  line-height: 1.05;
-  margin-bottom: var(--sp-5);
-}
+.hero-badge svg { color: var(--clay); }
+
+.hero-copy h1 { margin-bottom: var(--sp-5); max-width: 13ch; }
 
 .hero-sub {
-  font-size: 1.1875rem;
-  line-height: 1.65;
+  font-size: var(--t-lead);
+  line-height: 1.62;
   color: var(--ink-2);
-  max-width: 52ch;
-  margin-bottom: var(--sp-6);
+  max-width: 48ch;
+  margin-bottom: var(--sp-7);
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 
-.hero-note { font-size: 0.875rem; color: var(--ink-4); margin-top: var(--sp-4); }
+.hero-note { font-size: var(--t-xs); color: var(--ink-4); margin-top: var(--sp-5); }
 
-/* Illustration: a stylized version of the product's own roadmap, so the promise
-   on the landing page matches what students actually get. */
-.hero-art { position: relative; }
+/* The hero art is a stylised version of the product's own roadmap, so the
+   landing promise matches what students actually receive. */
+.hero-art {
+  position: relative;
+  transform: translateY(var(--parallax, 0px));
+  /* Room for the mentor chip to hang below without colliding with the section. */
+  margin-bottom: var(--sp-8);
+}
 
-.art-card {
-  background: var(--surface);
+.plan-card {
+  background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-xl);
-  padding: var(--sp-5);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--sh-4);
+  padding: var(--sp-6);
 }
 
-.art-card-main { display: flex; flex-direction: column; gap: var(--sp-4); }
-
-.art-row { display: flex; align-items: flex-start; gap: var(--sp-3); }
-
-.art-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--r-pill);
-  border: 2px solid var(--navy-100);
-  margin-top: 5px;
-  flex-shrink: 0;
+.plan-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--sp-5);
 }
 
-.art-dot-done { background: var(--green-600); border-color: var(--green-600); }
-
-.art-title {
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--ink-4);
+.plan-pct {
+  font-family: var(--display);
+  font-size: 1.375rem;
   font-weight: 600;
+  color: var(--clay-deep);
+  font-variant-numeric: tabular-nums;
 }
 
-.art-sub { font-size: 0.9375rem; color: var(--ink); font-weight: 500; margin-top: 2px; }
+.plan-rows { display: flex; flex-direction: column; gap: var(--sp-4); }
 
-.art-progress {
-  height: 8px;
-  background: var(--line-soft);
+.plan-rows li { display: flex; align-items: flex-start; gap: var(--sp-3); color: var(--clay); }
+
+.plan-rows li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.plan-rows em {
+  font-style: normal;
+  font-size: var(--t-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 620;
+  color: var(--ink-4);
+}
+
+.plan-rows li > span {
+  font-size: var(--t-sm);
+  color: var(--ink);
+  font-weight: 520;
+  line-height: 1.4;
+}
+
+.plan-rows li.is-done { color: var(--moss); }
+.plan-rows li.is-done > span { color: var(--ink-4); }
+
+.plan-bar {
+  height: 7px;
+  background: var(--sunk);
   border-radius: var(--r-pill);
   overflow: hidden;
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-6);
+  box-shadow: var(--sh-inset);
 }
 
-.art-progress-fill {
+.plan-bar-fill {
   height: 100%;
   width: 40%;
   border-radius: var(--r-pill);
-  background: linear-gradient(90deg, var(--navy-600), var(--navy-500));
+  background: linear-gradient(90deg, var(--clay-deep), var(--clay));
 }
 
-.art-caption { font-size: 0.8125rem; color: var(--ink-4); }
-
-.art-card-float {
+/* Sits below the plan card's progress bar rather than across it — the overlap
+   should read as depth, not as one element eating another. */
+.mentor-chip {
   position: absolute;
   right: -18px;
-  bottom: -46px;
-  width: 268px;
-  padding: var(--sp-4);
-  animation: fade-up 0.7s var(--ease) 0.25s both;
+  bottom: -76px;
+  width: 292px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-4);
+  animation: rise 0.8s var(--ease-out) 0.5s both;
 }
 
-.art-badge {
-  display: inline-block;
-  padding: 3px 10px;
+.mentor-chip strong { font-size: var(--t-sm); color: var(--ink); }
+.mentor-chip-tags { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.45; }
+
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-6);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
   border-radius: var(--r-pill);
-  background: var(--amber-100);
-  color: var(--amber-600);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: var(--sp-2);
-}
-
-.art-card-float .art-title {
-  text-transform: none;
-  letter-spacing: normal;
-  font-size: 0.9375rem;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.art-card-float .art-sub {
-  font-size: 0.8125rem;
+  border: 1px solid var(--line);
+  background: var(--raised);
   color: var(--ink-3);
-  font-weight: 400;
+  rotate: 90deg;
+  box-shadow: var(--sh-1);
+  z-index: 2;
+  transition: transform 0.24s var(--ease), color 0.24s var(--ease);
 }
 
-/* --------------------------------------------------------------- problem -- */
+.hero-scroll:hover { color: var(--clay); transform: translateX(4px); }
 
-.problem { background: var(--surface); border-block: 1px solid var(--line); }
+/* ---------------------------------------------------------------- problem */
 
-.problem-inner { max-width: 780px; text-align: center; }
+.problem { background: var(--raised); border-block: 1px solid var(--line); }
 
-.problem h2 { margin-bottom: var(--sp-5); }
+.problem-inner { max-width: 760px; }
+
+.problem h2 { margin-bottom: var(--sp-4); }
+.problem .rule-short { margin-bottom: var(--sp-6); }
 
 .problem p {
-  font-size: 1.0625rem;
+  font-size: var(--t-lead);
   line-height: 1.75;
   color: var(--ink-2);
   margin-bottom: var(--sp-4);
 }
 
-.problem-stats {
+.stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--sp-5);
-  margin-top: var(--sp-7);
-  padding-top: var(--sp-6);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-6);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-7);
   border-top: 1px solid var(--line);
 }
 
-.problem-stats strong {
+.stat strong {
   display: block;
   font-family: var(--display);
-  font-size: 2rem;
-  color: var(--navy-700);
-  letter-spacing: -0.02em;
+  font-size: 2.375rem;
+  font-weight: 600;
+  color: var(--clay-deep);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 60;
 }
 
-.problem-stats span {
+.stat span {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--t-xs);
   color: var(--ink-3);
-  margin-top: var(--sp-2);
-  line-height: 1.5;
+  margin-top: var(--sp-3);
+  line-height: 1.55;
 }
 
-/* ------------------------------------------------------- how it works, features -- */
+/* -------------------------------------------------------------------- how */
 
-.step-grid,
-.feature-grid {
-  display: grid;
-  gap: var(--sp-4);
-}
+.step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-4); }
 
-.step-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.feature-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.step { position: relative; padding: var(--sp-6); }
 
-.step-card { position: relative; padding-top: var(--sp-6); }
-
-.step-number {
+.step-num {
   position: absolute;
-  top: var(--sp-4);
-  right: var(--sp-5);
+  top: var(--sp-5);
+  right: var(--sp-6);
   font-family: var(--display);
-  font-size: 2.75rem;
-  font-weight: 700;
-  color: var(--navy-50);
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--sunk);
   line-height: 1;
 }
 
 .step-icon,
 .feature-icon {
-  display: block;
-  font-size: 2rem;
-  margin-bottom: var(--sp-3);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--clay-tint);
+  color: var(--clay-deep);
+  margin-bottom: var(--sp-4);
 }
 
-.step-card h3,
-.feature-card h3 { margin-bottom: var(--sp-2); }
+.step h3, .feature h3 { margin-bottom: var(--sp-2); }
+.step p, .feature p { font-size: var(--t-sm); line-height: 1.62; color: var(--ink-3); }
 
-.step-card p,
-.feature-card p { font-size: 0.9375rem; line-height: 1.6; color: var(--ink-3); }
+/* --------------------------------------------------------------- horizons */
 
-.features { background: var(--surface); border-block: 1px solid var(--line); }
+.horizons-band { background: var(--sunk); border-block: 1px solid var(--line); }
 
-/* ------------------------------------------------------------------- cta -- */
-
-.cta {
-  background: linear-gradient(135deg, var(--navy-800), var(--navy-600));
-  text-align: center;
+.horizon-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-5);
+  counter-reset: horizon;
 }
 
-.cta-inner { max-width: 680px; }
-
-.cta h2 { color: #fff; margin-bottom: var(--sp-4); }
-
-.cta p {
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  margin-bottom: var(--sp-6);
+.horizon-rail li {
+  position: relative;
+  padding-top: var(--sp-6);
+  color: var(--clay);
+  border-top: 2px solid var(--clay-line);
 }
 
-.cta-btn { background: #fff; color: var(--navy-800); }
-.cta-btn:hover { background: var(--navy-50); }
+.horizon-rail li::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--clay);
+}
+
+.horizon-rail h4 { margin: var(--sp-3) 0 var(--sp-2); color: var(--ink); }
+.horizon-rail p { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.55; }
+
+/* --------------------------------------------------------------- features */
+
+.features { background: var(--raised); border-block: 1px solid var(--line); }
+
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--sp-4); }
+
+.feature { padding: var(--sp-6); }
+
+/* -------------------------------------------------------------------- cta */
+
+.cta { text-align: center; position: relative; overflow: hidden; }
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(201, 151, 63, 0.16), transparent 65%);
+  pointer-events: none;
+}
+
+.cta-inner { max-width: 640px; position: relative; }
+
+.cta-rose { margin: 0 auto var(--sp-6); color: var(--gold); }
+
+.cta h2 { margin-bottom: var(--sp-4); }
+
+.cta p { font-size: var(--t-lead); line-height: 1.66; margin-bottom: var(--sp-7); }
 
 .landing-footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  padding: var(--sp-6) var(--sp-5);
-  font-size: 0.875rem;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-5);
+  font-size: var(--t-xs);
   color: var(--ink-4);
-  background: var(--canvas);
+  background: var(--paper);
 }
 
-@media (max-width: 960px) {
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 1000px) {
   .hero { min-height: auto; padding-top: var(--sp-8); }
   .hero-inner { grid-template-columns: 1fr; gap: var(--sp-8); }
-  .art-card-float { position: static; width: auto; margin-top: var(--sp-4); }
+  .hero-art { transform: none; }
+  .mentor-chip { position: static; width: auto; margin-top: var(--sp-4); }
+  .hero-scroll { display: none; }
 }
 
-@media (max-width: 640px) {
-  .landing section { padding: var(--sp-8) var(--sp-4); }
+@media (max-width: 720px) {
+  .landing > section { padding: var(--sp-8) var(--sp-4); }
+  .hero { padding: var(--sp-7) var(--sp-4) var(--sp-8); }
+  .plan-card { padding: var(--sp-5); }
+  .step-num { font-size: 1.75rem; }
 }

@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { friendlyAuthError } from "../lib/authErrors";
 import DemoBanner from "../components/DemoBanner";
+import CompassRose from "../components/art/CompassRose";
+import Icon from "../components/Icon";
 import "../styles/Auth.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -73,7 +75,7 @@ function Signup() {
     <main className="auth">
       <div className="auth-panel">
         <Link to="/" className="auth-brand">
-          <span aria-hidden="true">🧭</span> Compass
+          <CompassRose size={24} /> Compass
         </Link>
 
         <DemoBanner />
@@ -144,7 +146,12 @@ function Signup() {
             {passwordsMismatch && <p className="hint hint-error">Passwords do not match.</p>}
           </div>
 
-          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          {error && (
+            <p className="alert alert-error" role="alert">
+              <Icon name="AlertCircle" size={16} />
+              <span>{error}</span>
+            </p>
+          )}
 
           <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
             {submitting ? "Creating account…" : "Create account"}

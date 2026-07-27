@@ -150,7 +150,7 @@ function Profile() {
                   <button
                     key={grade}
                     type="button"
-                    className={`chip ${draft.grade === grade ? "selected" : ""}`}
+                    className={`chip ${draft.grade === grade ? "is-selected" : ""}`}
                     onClick={() => set("grade", grade)}
                   >
                     {grade}th

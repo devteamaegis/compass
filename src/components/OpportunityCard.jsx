@@ -1,7 +1,8 @@
-import { CATEGORY_LABELS, CATEGORIES } from "../data/opportunities";
+import { CATEGORIES, CATEGORY_LABELS } from "../data/opportunities";
+import Icon from "./Icon";
 import "../styles/components.css";
 
-const ICONS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.icon]));
+const CATEGORY_ICONS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.icon]));
 
 function gradeRange(grades) {
   if (!grades.length) return "All grades";
@@ -14,14 +15,21 @@ function OpportunityCard({ opportunity, saved, completed, onSave, onComplete, on
   const opp = opportunity;
 
   return (
-    <article className={`opp-card card card-hover ${completed ? "is-completed" : ""}`}>
+    <article className={`opp card card-hover ${completed ? "is-completed" : ""}`}>
       <header className="opp-head">
-        <span className="tag">
-          <span aria-hidden="true">{ICONS[opp.category]}</span>
+        <span className="opp-cat">
+          <Icon name={CATEGORY_ICONS[opp.category]} size={14} />
           {CATEGORY_LABELS[opp.category]}
         </span>
-        {!opp.eligible && <span className="tag tag-neutral">Not your grade yet</span>}
-        {completed && <span className="tag tag-green">Completed</span>}
+
+        {completed && (
+          <span className="tag tag-moss">
+            <Icon name="Check" size={12} strokeWidth={3} /> Done
+          </span>
+        )}
+        {!opp.eligible && !completed && (
+          <span className="tag tag-outline">Not your grade yet</span>
+        )}
       </header>
 
       <h3 className="opp-title">{opp.title}</h3>
@@ -29,82 +37,85 @@ function OpportunityCard({ opportunity, saved, completed, onSave, onComplete, on
       <p className="opp-desc">{opp.description}</p>
 
       {opp.reasons?.length > 0 && (
-        <p className="opp-reason">
-          <span aria-hidden="true">✨</span> {opp.reasons.join(" · ")}
+        <p className="opp-why">
+          <Icon name="Sparkles" size={14} />
+          <span>{opp.reasons.join(" · ")}</span>
         </p>
       )}
 
       <dl className="opp-meta">
         <div>
-          <dt>Eligibility</dt>
+          <dt><Icon name="GraduationCap" size={13} /> Eligibility</dt>
           <dd>{gradeRange(opp.grades)}</dd>
         </div>
         <div>
-          <dt>Location</dt>
+          <dt><Icon name="MapPin" size={13} /> Location</dt>
           <dd>{opp.location}</dd>
         </div>
         <div>
-          <dt>Cost</dt>
+          <dt><Icon name="Wallet" size={13} /> Cost</dt>
           <dd>{opp.cost}</dd>
         </div>
         <div>
-          <dt>Time</dt>
+          <dt><Icon name="Clock" size={13} /> Time</dt>
           <dd>
             ~{opp.weeklyHours} hrs/week
-            {!opp.fitsSchedule && <span className="opp-warn"> · more than you have free</span>}
+            {!opp.fitsSchedule && <em className="opp-warn"> · over your free hours</em>}
           </dd>
         </div>
         <div className="opp-meta-wide">
-          <dt>Deadline</dt>
+          <dt><Icon name="CalendarDays" size={13} /> Deadline</dt>
           <dd>{opp.deadline}</dd>
         </div>
       </dl>
 
       <div className="tag-list opp-tags">
         {opp.tags.slice(0, 4).map((tag) => (
-          <span key={tag} className="tag tag-neutral">{tag}</span>
+          <span key={tag} className="tag tag-outline">{tag}</span>
         ))}
       </div>
 
       <footer className="opp-actions">
         {opp.url ? (
-          <a
-            className="btn btn-primary btn-sm"
-            href={opp.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Learn more ↗
+          <a className="btn btn-primary btn-sm" href={opp.url} target="_blank" rel="noopener noreferrer">
+            Learn more <Icon name="ArrowUpRight" size={15} />
           </a>
         ) : (
-          <span className="btn btn-secondary btn-sm" aria-disabled="true">
-            No application needed
+          <span className="opp-noapply">
+            <Icon name="Check" size={14} /> No application needed
           </span>
         )}
 
         <button
           type="button"
-          className={`btn btn-sm ${saved ? "btn-primary" : "btn-secondary"}`}
+          className={`icon-btn ${saved ? "is-active" : ""}`}
           onClick={() => onSave(opp.id)}
+          aria-pressed={saved}
+          title={saved ? "Remove from saved" : "Save for later"}
         >
-          {saved ? "★ Saved" : "☆ Save"}
+          <Icon name={saved ? "BookmarkCheck" : "Bookmark"} size={16} />
+          <span className="sr-only">{saved ? "Saved" : "Save"}</span>
         </button>
 
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className={`icon-btn ${completed ? "is-active" : ""}`}
           onClick={() => onComplete(opp.id)}
+          aria-pressed={completed}
+          title={completed ? "Mark as not done" : "Mark as done"}
         >
-          {completed ? "Undo" : "Mark done"}
+          <Icon name="CheckCircle2" size={16} />
+          <span className="sr-only">{completed ? "Mark not done" : "Mark done"}</span>
         </button>
 
         <button
           type="button"
-          className="btn btn-ghost btn-sm opp-dismiss"
+          className="icon-btn opp-dismiss"
           onClick={() => onDismiss(opp.id)}
           title="Hide this and show fewer like it"
         >
-          Not interested
+          <Icon name="EyeOff" size={16} />
+          <span className="sr-only">Not interested</span>
         </button>
       </footer>
     </article>

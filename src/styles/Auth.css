@@ -3,7 +3,7 @@
 .auth {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
   min-height: 100vh;
 }
 
@@ -12,79 +12,114 @@
   flex-direction: column;
   justify-content: center;
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: var(--sp-7) var(--sp-5);
+  padding: var(--sp-8) var(--sp-6);
 }
 
 .auth-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+  align-self: flex-start;
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--navy-800);
-  margin-bottom: var(--sp-6);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 32;
+  margin-bottom: var(--sp-8);
 }
 
-.auth-panel h1 { font-size: 2rem; margin-bottom: var(--sp-2); }
+.auth-brand svg { color: var(--clay); }
 
-.auth-sub { color: var(--ink-3); margin-bottom: var(--sp-6); }
+.auth-panel h1 { font-size: 2.25rem; margin-bottom: var(--sp-3); }
 
-.auth-panel form { margin-bottom: var(--sp-4); }
+.auth-sub { color: var(--ink-3); margin-bottom: var(--sp-7); font-size: var(--t-sm); }
 
-.auth-panel .alert { margin-bottom: var(--sp-4); }
+.auth-panel form { margin-bottom: var(--sp-5); }
+
+.auth-panel .alert { margin-bottom: var(--sp-5); }
 
 .auth-links {
   display: flex;
   justify-content: center;
-  font-size: 0.875rem;
-  margin-bottom: var(--sp-5);
+  font-size: var(--t-sm);
+  margin-bottom: var(--sp-6);
 }
 
 .auth-alt {
-  font-size: 0.9375rem;
+  font-size: var(--t-sm);
   color: var(--ink-3);
   text-align: center;
-  padding-top: var(--sp-5);
+  padding-top: var(--sp-6);
   border-top: 1px solid var(--line);
 }
 
 .auth-alt a { font-weight: 600; }
 
+/* ------------------------------------------------------------------ aside */
+
 .auth-aside {
+  position: relative;
   display: grid;
   place-content: center;
-  padding: var(--sp-8);
-  background: linear-gradient(150deg, var(--navy-800), var(--navy-600) 60%, var(--navy-700));
-  color: rgba(255, 255, 255, 0.92);
-  position: relative;
+  padding: var(--sp-9);
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, #2e2620, transparent 60%),
+    var(--umber);
+  color: rgba(250, 247, 242, 0.86);
+}
+
+/* A large, very faint rose bleeding off the corner — texture rather than an
+   illustration competing with the quote. */
+.auth-aside::before {
+  content: "";
+  position: absolute;
+  right: -22%;
+  bottom: -30%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(201, 151, 63, 0.16);
+  box-shadow:
+    0 0 0 60px rgba(201, 151, 63, 0.035),
+    0 0 0 130px rgba(201, 151, 63, 0.025),
+    0 0 0 210px rgba(201, 151, 63, 0.018);
 }
 
 .auth-aside::after {
-  content: "🧭";
+  content: "";
   position: absolute;
-  right: -40px;
-  bottom: -60px;
-  font-size: 18rem;
-  opacity: 0.07;
-  pointer-events: none;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 45% at 75% 85%, rgba(194, 94, 58, 0.22), transparent 65%);
 }
 
 .auth-aside blockquote {
-  max-width: 26ch;
-  font-family: var(--display);
-  font-size: 1.75rem;
-  line-height: 1.35;
-  font-weight: 500;
-  letter-spacing: -0.02em;
   position: relative;
   z-index: 1;
+  max-width: 20ch;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+  line-height: 1.24;
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  color: var(--paper);
+  font-variation-settings: "SOFT" 0, "WONK" 1, "opsz" 60;
 }
 
-@media (max-width: 900px) {
+.auth-aside blockquote::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+  margin-bottom: var(--sp-6);
+}
+
+@media (max-width: 940px) {
   .auth { grid-template-columns: 1fr; }
   .auth-aside { display: none; }
   .auth-panel { min-height: 100vh; }

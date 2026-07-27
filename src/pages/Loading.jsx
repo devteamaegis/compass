@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProgressBar from "../components/ProgressBar";
+import CompassRose from "../components/art/CompassRose";
 import "../styles/Loading.css";
 
 // The roadmap is computed synchronously, so this screen exists to mark the
@@ -30,7 +31,7 @@ function Loading() {
   return (
     <main className="loading-screen">
       <div className="loading-inner">
-        <span className="loading-mark" aria-hidden="true">🧭</span>
+        <CompassRose size={56} spin className="loading-mark" />
         <h1>Building your roadmap</h1>
         <p className="loading-beat" key={beat}>{BEATS[beat]}</p>
         <ProgressBar percent={((beat + 1) / BEATS.length) * 100} />

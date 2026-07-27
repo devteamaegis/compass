@@ -1,12 +1,18 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import ProgressBar from "../components/ProgressBar";
+import ProgressRing from "../components/ProgressRing";
 import TaskItem from "../components/TaskItem";
+import HorizonGlyph from "../components/art/HorizonGlyph";
+import EmptyArt from "../components/art/EmptyArt";
+import Icon from "../components/Icon";
 import { todaysTasks } from "../lib/roadmap";
 import { rankOpportunities, rankMentors, mentorReason } from "../lib/recommend";
-import { CATEGORY_LABELS } from "../data/opportunities";
+import { CATEGORIES, CATEGORY_LABELS } from "../data/opportunities";
+import { stagger } from "../lib/motion";
 import "../styles/Dashboard.css";
+
+const CATEGORY_ICONS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.icon]));
 
 function Dashboard() {
   const { profile, roadmap, progress, toggleInList } = useAuth();
@@ -16,8 +22,6 @@ function Dashboard() {
   const completed = useMemo(() => profile?.completedTasks || [], [profile]);
   const dismissed = useMemo(() => profile?.dismissedOpportunities || [], [profile]);
 
-  // Everything below is derived from the profile, so completing a task or
-  // editing the schedule updates the whole page on the next render.
   const upNext = useMemo(
     () => (roadmap ? todaysTasks(roadmap, completed, 3) : []),
     [roadmap, completed]
@@ -32,28 +36,29 @@ function Dashboard() {
 
   if (!roadmap) return null;
 
-  const weekTasks = roadmap.horizons.find((h) => h.id === "week")?.tasks || [];
-  const later = roadmap.horizons.filter((h) => h.id !== "week");
-
   return (
     <main className="page dashboard">
-      <header className="dash-hero card animate-in">
-        <div>
-          <p className="dash-eyebrow">Welcome back, {profile.firstName || "student"} 👋</p>
+      {/* Umber banner — the one heavy surface on the page, so the goal and the
+          number read as the headline rather than another card. */}
+      <header className="dash-hero inverse animate-rise">
+        <div className="dash-hero-copy">
+          <span className="eyebrow">Welcome back, {profile.firstName || "student"}</span>
           <h1>{roadmap.goal}</h1>
           <p className="dash-goal-sub">
             Grade {roadmap.grade}
             {roadmap.fieldLabels.length > 0 && ` · ${roadmap.fieldLabels.join(" · ")}`}
           </p>
+          <p className="dash-capacity">
+            <Icon name="Clock" size={15} />
+            <span>{roadmap.capacity.message}</span>
+          </p>
         </div>
 
-        <div className="dash-progress">
-          <ProgressBar
-            percent={progress.percent}
-            label={`${progress.completed} of ${progress.total} steps done`}
-            size="lg"
-          />
-          <p className="dash-capacity">{roadmap.capacity.message}</p>
+        <div className="dash-hero-ring">
+          <ProgressRing percent={progress.percent} label="complete" size={138} />
+          <p className="dash-ring-caption">
+            {progress.completed} of {progress.total} steps
+          </p>
         </div>
       </header>
 
@@ -62,23 +67,27 @@ function Dashboard() {
           <div className="card">
             <div className="section-title">
               <h2>Do this next</h2>
-              <Link to="/roadmap" className="btn btn-ghost btn-sm">Full roadmap →</Link>
+              <Link to="/roadmap" className="btn btn-ghost btn-sm">
+                Full roadmap <Icon name="ArrowRight" size={15} />
+              </Link>
             </div>
 
             {upNext.length > 0 ? (
               <ul className="task-list">
-                {upNext.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    done={false}
-                    onToggle={(id) => toggleInList("completedTasks", id)}
-                  />
+                {upNext.map((task, index) => (
+                  <div key={task.id} className="reveal is-visible" style={stagger(index)}>
+                    <TaskItem
+                      task={task}
+                      done={false}
+                      onToggle={(id) => toggleInList("completedTasks", id)}
+                    />
+                  </div>
                 ))}
               </ul>
             ) : (
               <div className="empty-state">
-                <h3>Everything's checked off 🎉</h3>
+                <EmptyArt variant="done" size={124} />
+                <h3>Everything's checked off</h3>
                 <p>Update your goals or schedule and Compass will build the next set.</p>
                 <Link to="/profile" className="btn btn-secondary btn-sm">Update my profile</Link>
               </div>
@@ -88,30 +97,25 @@ function Dashboard() {
           <div className="card">
             <div className="section-title">
               <h2>Your roadmap</h2>
-              <Link to="/roadmap" className="btn btn-ghost btn-sm">View all →</Link>
+              <Link to="/roadmap" className="btn btn-ghost btn-sm">
+                View all <Icon name="ArrowRight" size={15} />
+              </Link>
             </div>
 
             <div className="horizon-preview">
-              <div className="horizon-col">
-                <h4>This Week</h4>
-                <ul>
-                  {weekTasks.map((task) => (
-                    <li key={task.id} className={completed.includes(task.id) ? "done" : ""}>
-                      {task.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {later.map((horizon) => (
-                <div className="horizon-col" key={horizon.id}>
-                  <h4>{horizon.label}</h4>
+              {roadmap.horizons.map((horizon, index) => (
+                <div className="horizon-col reveal is-visible" key={horizon.id} style={stagger(index, 70)}>
+                  <header>
+                    <HorizonGlyph horizon={horizon.id} size={24} />
+                    <h4>{horizon.label}</h4>
+                  </header>
                   <ul>
                     {horizon.tasks.slice(0, 3).map((task) => (
-                      <li key={task.id} className={completed.includes(task.id) ? "done" : ""}>
+                      <li key={task.id} className={completed.includes(task.id) ? "is-done" : ""}>
                         {task.title}
                       </li>
                     ))}
+                    {horizon.tasks.length === 0 && <li className="is-empty">Nothing yet</li>}
                   </ul>
                 </div>
               ))}
@@ -122,15 +126,20 @@ function Dashboard() {
         <aside className="dash-side">
           <div className="card">
             <div className="section-title">
-              <h2>Opportunities for you</h2>
+              <h3>Opportunities for you</h3>
             </div>
 
             <ul className="mini-list">
               {topOpportunities.map((opp) => (
                 <li key={opp.id}>
-                  <span className="tag tag-neutral">{CATEGORY_LABELS[opp.category]}</span>
+                  <span className="mini-cat">
+                    <Icon name={CATEGORY_ICONS[opp.category]} size={13} />
+                    {CATEGORY_LABELS[opp.category]}
+                  </span>
                   <p className="mini-title">{opp.title}</p>
-                  <p className="mini-meta">{opp.deadline}</p>
+                  <p className="mini-meta">
+                    <Icon name="CalendarDays" size={12} /> {opp.deadline}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -143,12 +152,15 @@ function Dashboard() {
           {topMentor && (
             <div className="card">
               <div className="section-title">
-                <h2>Mentor match</h2>
+                <h3>Mentor match</h3>
               </div>
 
               <p className="mini-title">{topMentor.name}</p>
               <p className="mini-meta">{topMentor.role}</p>
-              <p className="mentor-preview-reason">{mentorReason(topMentor)}</p>
+              <p className="mentor-why">
+                <Icon name="Sparkles" size={14} />
+                <span>{mentorReason(topMentor)}</span>
+              </p>
 
               <Link to="/mentors" className="btn btn-secondary btn-block btn-sm">
                 View all mentors
@@ -156,13 +168,15 @@ function Dashboard() {
             </div>
           )}
 
-          <div className="card dash-nudge">
+          <div className="card card-sunk dash-nudge">
             <h4>Changed something?</h4>
             <p className="muted">
               Update your schedule, goals, or barriers and Compass rebuilds your roadmap
               and recommendations right away.
             </p>
-            <Link to="/profile" className="btn btn-ghost btn-sm">Edit my profile →</Link>
+            <Link to="/profile" className="btn btn-ghost btn-sm">
+              Edit my profile <Icon name="ArrowRight" size={15} />
+            </Link>
           </div>
         </aside>
       </div>

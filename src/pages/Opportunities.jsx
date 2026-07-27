@@ -3,6 +3,9 @@ import { useAuth } from "../context/AuthContext";
 import OpportunityCard from "../components/OpportunityCard";
 import { rankOpportunities } from "../lib/recommend";
 import { CATEGORIES } from "../data/opportunities";
+import Icon from "../components/Icon";
+import EmptyArt from "../components/art/EmptyArt";
+import { stagger } from "../lib/motion";
 import "../styles/Feed.css";
 
 const VIEWS = [
@@ -54,8 +57,9 @@ function Opportunities() {
   return (
     <main className="page feed">
       <header className="page-head">
-        <h1>Opportunities for you</h1>
-        <p className="sub">
+        <span className="eyebrow">Matched to you</span>
+        <h1>Opportunities</h1>
+        <p className="lead">
           Filtered from one shared catalog against your grade, interests, schedule, and
           barriers — so what you see here is actually open to you.
         </p>
@@ -69,7 +73,7 @@ function Opportunities() {
               type="button"
               role="tab"
               aria-selected={view === item.id}
-              className={`segment ${view === item.id ? "active" : ""}`}
+              className={`segment ${view === item.id ? "is-active" : ""}`}
               onClick={() => setView(item.id)}
             >
               {item.label}
@@ -79,20 +83,23 @@ function Opportunities() {
           ))}
         </div>
 
-        <input
-          className="input feed-search"
-          type="search"
-          placeholder="Search opportunities…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search opportunities"
-        />
+        <div className="feed-search">
+          <Icon name="Search" size={16} />
+          <input
+            className="input"
+            type="search"
+            placeholder="Search opportunities…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search opportunities"
+          />
+        </div>
       </div>
 
       <div className="chip-row feed-chips">
         <button
           type="button"
-          className={`chip ${category === "all" ? "selected" : ""}`}
+          className={`chip ${category === "all" ? "is-selected" : ""}`}
           onClick={() => setCategory("all")}
         >
           All
@@ -101,10 +108,10 @@ function Opportunities() {
           <button
             key={c.id}
             type="button"
-            className={`chip ${category === c.id ? "selected" : ""}`}
+            className={`chip ${category === c.id ? "is-selected" : ""}`}
             onClick={() => setCategory(c.id)}
           >
-            <span aria-hidden="true">{c.icon}</span> {c.label}
+            <Icon name={c.icon} size={14} /> {c.label}
           </button>
         ))}
       </div>
@@ -115,9 +122,9 @@ function Opportunities() {
 
       {visible.length > 0 ? (
         <div className="feed-grid">
-          {visible.map((opp) => (
+          {visible.map((opp, index) => (
+            <div key={opp.id} className="reveal is-visible" style={stagger(index, 45)}>
             <OpportunityCard
-              key={opp.id}
               opportunity={opp}
               saved={saved.includes(opp.id)}
               completed={completed.includes(opp.id)}
@@ -125,10 +132,12 @@ function Opportunities() {
               onComplete={(id) => toggleInList("completedOpportunities", id)}
               onDismiss={(id) => toggleInList("dismissedOpportunities", id)}
             />
+            </div>
           ))}
         </div>
       ) : (
         <div className="empty-state card">
+          <EmptyArt variant={view === "saved" ? "saved" : "results"} />
           <h3>Nothing here yet</h3>
           <p>
             {view === "saved"

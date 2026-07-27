@@ -4,18 +4,18 @@
 // here to reach the right students.
 
 export const CAREER_FIELDS = [
-  { id: "engineering", label: "Engineering", icon: "⚙️" },
-  { id: "computer_science", label: "Computer Science & Tech", icon: "💻" },
-  { id: "healthcare", label: "Healthcare & Medicine", icon: "🩺" },
-  { id: "environmental", label: "Environmental Science", icon: "🌎" },
-  { id: "science", label: "Science & Research", icon: "🔬" },
-  { id: "business", label: "Business & Entrepreneurship", icon: "📈" },
-  { id: "law", label: "Law & Government", icon: "⚖️" },
-  { id: "arts", label: "Arts & Design", icon: "🎨" },
-  { id: "education", label: "Education", icon: "📚" },
-  { id: "finance", label: "Finance", icon: "💰" },
-  { id: "psychology", label: "Psychology & Social Work", icon: "🧠" },
-  { id: "architecture", label: "Architecture", icon: "🏛️" },
+  { id: "engineering", label: "Engineering", icon: "Cog" },
+  { id: "computer_science", label: "Computer Science & Tech", icon: "Terminal" },
+  { id: "healthcare", label: "Healthcare & Medicine", icon: "Stethoscope" },
+  { id: "environmental", label: "Environmental Science", icon: "Leaf" },
+  { id: "science", label: "Science & Research", icon: "FlaskConical" },
+  { id: "business", label: "Business & Entrepreneurship", icon: "TrendingUp" },
+  { id: "law", label: "Law & Government", icon: "Scale" },
+  { id: "arts", label: "Arts & Design", icon: "Palette" },
+  { id: "education", label: "Education", icon: "GraduationCap" },
+  { id: "finance", label: "Finance", icon: "Coins" },
+  { id: "psychology", label: "Psychology & Social Work", icon: "Brain" },
+  { id: "architecture", label: "Architecture", icon: "Building2" },
 ];
 
 export const FIELD_LABELS = Object.fromEntries(
@@ -61,16 +61,16 @@ export function inferField(text) {
 // Each scenario card maps onto the fields it hints at, so "Undecided" students
 // still come out of onboarding with something concrete to build a roadmap from.
 export const SCENARIO_CARDS = [
-  { id: "robot", icon: "🤖", label: "Design and build a robot for a competition", fields: ["engineering", "computer_science"] },
-  { id: "community", icon: "🤝", label: "Help organize a community service event", fields: ["education", "psychology", "law"] },
-  { id: "app", icon: "📱", label: "Create a website or mobile app", fields: ["computer_science"] },
-  { id: "logo", icon: "🎨", label: "Design a logo or create digital artwork", fields: ["arts"] },
-  { id: "experiment", icon: "🔬", label: "Conduct a science experiment to solve a real-world problem", fields: ["science", "environmental"] },
-  { id: "debate", icon: "🗣️", label: "Debate an important issue or argue a case", fields: ["law", "business"] },
-  { id: "business", icon: "🚀", label: "Start a small business or sell a product", fields: ["business", "finance"] },
-  { id: "shadow", icon: "🩺", label: "Shadow a doctor, nurse, or healthcare professional", fields: ["healthcare"] },
-  { id: "wildlife", icon: "🌱", label: "Protect wildlife or work on an environmental project", fields: ["environmental", "science"] },
-  { id: "explore", icon: "🧭", label: "I honestly don't know — I want to explore different options", fields: [] },
+  { id: "robot", icon: "Bot", label: "Design and build a robot for a competition", fields: ["engineering", "computer_science"] },
+  { id: "community", icon: "HeartHandshake", label: "Help organize a community service event", fields: ["education", "psychology", "law"] },
+  { id: "app", icon: "Smartphone", label: "Create a website or mobile app", fields: ["computer_science"] },
+  { id: "logo", icon: "Palette", label: "Design a logo or create digital artwork", fields: ["arts"] },
+  { id: "experiment", icon: "FlaskConical", label: "Conduct a science experiment to solve a real-world problem", fields: ["science", "environmental"] },
+  { id: "debate", icon: "Gavel", label: "Debate an important issue or argue a case", fields: ["law", "business"] },
+  { id: "business", icon: "Rocket", label: "Start a small business or sell a product", fields: ["business", "finance"] },
+  { id: "shadow", icon: "Stethoscope", label: "Shadow a doctor, nurse, or healthcare professional", fields: ["healthcare"] },
+  { id: "wildlife", icon: "Sprout", label: "Protect wildlife or work on an environmental project", fields: ["environmental", "science"] },
+  { id: "explore", icon: "Compass", label: "I honestly don't know — I want to explore different options", fields: [] },
 ];
 
 export const FAVORITE_SUBJECTS = [

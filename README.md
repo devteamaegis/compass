@@ -360,15 +360,85 @@ browser:
 
 ## Design system
 
-`src/index.css` holds the tokens — color, type scale, spacing, radius, shadow,
-easing — plus the shared primitives (`.btn`, `.card`, `.input`, `.tag`, `.alert`,
-`.page`). Page stylesheets compose these and never redefine color or spacing.
+Run the dev server and open **`/styleguide`** — every token, icon, and component
+state renders on one page. If something in the app doesn't appear there, it's
+drift: fold it in or take it out. The route is dev-only and never ships.
 
-`src/styles/components.css` holds the cross-page components: progress bars, choice
-cards, chips, task lists, opportunity and mentor cards.
+### Direction
 
-Responsive to 375px with no horizontal overflow. Motion is subtle and respects
-`prefers-reduced-motion`.
+Editorial warmth. Warm neutrals carry the page, **clay is the only action
+colour**, and **moss means done** — so a student can tell at a glance what is
+actionable and what is finished, without reading a word.
 
-> Note: the original Vite starter pinned `#root` to a fixed `1126px` with side
-> borders. That was the cause of the narrow, caged layout — removed.
+Two details do most of the work:
+
+- **Three surface planes** (`--sunk` / `--paper` / `--raised`). Cards are
+  *lighter* than the canvas, never white-on-grey. That inversion is what stops
+  the app reading as a dashboard.
+- **Warm-tinted shadows** — `rgba(58, 42, 32, …)` rather than neutral black, so
+  shadows read as light falling through paper instead of grey haze over it.
+
+`src/index.css` holds the tokens and the shared primitives (`.btn`, `.card`,
+`.input`, `.tag`, `.alert`, `.page`, `.eyebrow`). Page stylesheets compose these
+and never redefine colour, type, or spacing.
+
+### Type
+
+Self-hosted variable fonts via Fontsource — no third-party request at runtime.
+
+- **Fraunces Variable** — display. Its `SOFT` and `WONK` axes are set per size so
+  headlines have character without tipping into novelty.
+- **Inter Variable** — body and UI.
+
+Display sizes break register deliberately: a headline should read as a different
+voice, not as larger body text.
+
+### Icons and art
+
+No emoji. UI affordances come from **Lucide**, registered explicitly in
+`components/Icon.jsx` so the set tree-shakes; data files reference icons by name
+(`icon: "Cog"`), keeping the content layer free of JSX.
+
+Four things are drawn specifically for Compass, in `components/art/`:
+
+| Piece | Where |
+| --- | --- |
+| `CompassRose` | Brand mark, at every size |
+| `HorizonGlyph` | Week / month / semester / year, drawn as one widening arc so the four read as a progression |
+| `EmptyArt` | Nothing saved, all done, no results |
+| `Constellation` | The animated hero field |
+
+### Motion
+
+`lib/motion.js` provides `useReveal`, `useCountUp`, `useParallax`,
+`usePointerLight`, and `stagger` — IntersectionObserver and rAF only, no
+animation library.
+
+The hero constellation is **progressive enhancement, not a baseline**. Compass's
+audience includes students on old phones and metered data, so `canAnimateRichly()`
+disables the canvas entirely when any of these hold:
+
+```
+prefers-reduced-motion: reduce
+navigator.connection.saveData
+effectiveType is 2g / slow-2g
+hardwareConcurrency < 4
+deviceMemory < 4
+```
+
+It also pauses via IntersectionObserver when the hero scrolls away and via
+`visibilitychange` when the tab is backgrounded — while still painting one static
+frame, so a tab loaded in the background is never blank. A static SVG field
+renders whenever the canvas is off. The page is never worse, just calmer.
+
+Every `.reveal` element starts visible under reduced motion, so content can never
+be permanently hidden by a missed observer.
+
+### Constraints held
+
+Responsive to 375px with no horizontal overflow. Focus-visible on every
+interactive element. Icons are `aria-hidden` with accessible names on their
+controls.
+
+> The original Vite starter pinned `#root` to a fixed `1126px` with side borders.
+> That was the cause of the narrow, caged layout — removed.

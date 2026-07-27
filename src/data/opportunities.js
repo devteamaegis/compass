@@ -15,15 +15,15 @@
 //   barrierFit    string[]  barrier ids this program specifically supports
 
 export const CATEGORIES = [
-  { id: "scholarship", label: "Scholarship", icon: "🎓" },
-  { id: "internship", label: "Internship", icon: "💼" },
-  { id: "competition", label: "Competition", icon: "🏆" },
-  { id: "volunteer", label: "Volunteer", icon: "🤝" },
-  { id: "research", label: "Research", icon: "🔬" },
-  { id: "summer_program", label: "Summer Program", icon: "☀️" },
-  { id: "club", label: "Club", icon: "🧩" },
-  { id: "leadership", label: "Leadership", icon: "🌟" },
-  { id: "career_event", label: "Career Event", icon: "📅" },
+  { id: "scholarship", label: "Scholarship", icon: "GraduationCap" },
+  { id: "internship", label: "Internship", icon: "Briefcase" },
+  { id: "competition", label: "Competition", icon: "Trophy" },
+  { id: "volunteer", label: "Volunteer", icon: "HeartHandshake" },
+  { id: "research", label: "Research", icon: "Microscope" },
+  { id: "summer_program", label: "Summer Program", icon: "Sun" },
+  { id: "club", label: "Club", icon: "Users" },
+  { id: "leadership", label: "Leadership", icon: "Star" },
+  { id: "career_event", label: "Career Event", icon: "CalendarDays" },
 ];
 
 export const CATEGORY_LABELS = Object.fromEntries(

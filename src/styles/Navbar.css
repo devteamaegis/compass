@@ -1,10 +1,23 @@
+@import "./components.css";
+
 .navbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  background: rgba(250, 247, 242, 0.72);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+
+/* Border and shadow arrive only once the page has moved, so the landing hero
+   starts edge to edge. */
+.navbar.is-lifted {
+  border-bottom-color: var(--line);
+  background: rgba(250, 247, 242, 0.88);
+  box-shadow: var(--sh-1);
 }
 
 .navbar-inner {
@@ -20,37 +33,53 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.1875rem;
-  color: var(--navy-800);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 32;
   flex-shrink: 0;
 }
 
-.brand:hover { color: var(--navy-600); }
-
-.brand-mark { font-size: 1.25rem; }
+.brand:hover { color: var(--ink); }
+.brand-mark { color: var(--clay); transition: transform 0.5s var(--ease-out); }
+.brand:hover .brand-mark { transform: rotate(45deg); }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: 2px;
   margin-left: auto;
 }
 
 .nav-link {
+  position: relative;
   padding: 8px 14px;
   border-radius: var(--r-sm);
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-size: var(--t-sm);
+  font-weight: 520;
   color: var(--ink-3);
-  transition: color 0.16s var(--ease), background 0.16s var(--ease);
+  transition: color 0.18s var(--ease);
 }
 
-.nav-link:hover { color: var(--ink); background: var(--line-soft); }
+.nav-link:hover { color: var(--ink); }
 
-.nav-link.active { color: var(--navy-700); background: var(--navy-50); font-weight: 600; }
+.nav-link.is-active { color: var(--ink); font-weight: 600; }
+
+/* Underline rather than a pill — quieter, and it matches the editorial rules
+   used elsewhere. */
+.nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--clay);
+}
 
 .nav-actions {
   display: flex;
@@ -62,9 +91,9 @@
 }
 
 .nav-user {
-  font-size: 0.875rem;
+  font-size: var(--t-sm);
   color: var(--ink-3);
-  max-width: 140px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -72,51 +101,49 @@
 
 .nav-toggle {
   display: none;
-  flex-direction: column;
-  gap: 4px;
+  place-items: center;
   margin-left: auto;
-  padding: 8px;
-  background: none;
-  border: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink-2);
   cursor: pointer;
 }
 
-.nav-toggle span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--ink-2);
-  border-radius: 2px;
-}
-
-@media (max-width: 860px) {
-  .nav-toggle { display: flex; }
+@media (max-width: 900px) {
+  .nav-toggle { display: grid; }
 
   .nav-links {
     position: absolute;
     top: var(--nav-h);
     left: 0;
     right: 0;
+    display: none;
     flex-direction: column;
     align-items: stretch;
     gap: var(--sp-1);
-    padding: var(--sp-3) var(--sp-5) var(--sp-5);
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow-lg);
+    padding: var(--sp-4) var(--sp-5) var(--sp-5);
     margin-left: 0;
-    display: none;
+    background: var(--raised);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--sh-3);
   }
 
-  .nav-links.open { display: flex; animation: fade-in 0.2s var(--ease); }
+  .nav-links.is-open { display: flex; animation: rise 0.25s var(--ease-out); }
+
+  .nav-link { padding: 12px 14px; font-size: var(--t-body); }
+  .nav-link.is-active::after { left: 14px; right: auto; width: 18px; bottom: 8px; }
 
   .nav-actions {
     margin-left: 0;
     padding-left: 0;
-    padding-top: var(--sp-3);
+    padding-top: var(--sp-4);
+    margin-top: var(--sp-2);
     border-left: none;
     border-top: 1px solid var(--line);
   }
 
-  .nav-user { max-width: none; }
+  .nav-user { max-width: none; margin-right: auto; }
 }

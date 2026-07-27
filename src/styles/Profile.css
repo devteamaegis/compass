@@ -2,7 +2,7 @@
 
 .profile-layout {
   display: grid;
-  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
   gap: var(--sp-5);
   align-items: start;
 }
@@ -12,58 +12,65 @@
   top: calc(var(--nav-h) + var(--sp-5));
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   text-align: center;
   align-items: center;
 }
 
 .profile-avatar {
-  width: 76px;
-  height: 76px;
-  border-radius: var(--r-pill);
-  background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
-  color: #fff;
   display: grid;
   place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(150deg, var(--clay), var(--clay-deep));
+  color: #fff;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 1.625rem;
+  font-size: 1.75rem;
+  letter-spacing: 0.01em;
+  box-shadow: var(--sh-2);
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 40;
 }
 
-.profile-summary h2 { font-size: 1.25rem; }
+.profile-summary h2 { font-size: 1.375rem; }
 
 .profile-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   width: 100%;
-  padding: var(--sp-4) 0;
+  padding: var(--sp-5) 0;
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
   text-align: left;
 }
 
 .profile-stats dt {
-  font-size: 0.6875rem;
+  font-size: var(--t-2xs);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--ink-4);
-  font-weight: 600;
+  font-weight: 620;
 }
 
 .profile-stats dd {
-  font-size: 0.9375rem;
+  font-size: var(--t-sm);
   color: var(--ink);
   font-weight: 600;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .profile-form { display: flex; flex-direction: column; gap: var(--sp-5); }
 
-.profile-form h2 { font-size: 1.25rem; margin-bottom: var(--sp-4); }
+.profile-form section h2 {
+  font-size: 1.375rem;
+  margin-bottom: var(--sp-5);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 40;
+}
 
-/* Floats above the form as you scroll, so "Save changes" is always reachable
-   without hunting for the bottom of the page. */
 .profile-save {
   display: flex;
   flex-direction: column;
@@ -71,10 +78,11 @@
   align-items: flex-start;
   position: sticky;
   bottom: var(--sp-4);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--sh-4);
+  border-color: var(--clay-line);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 940px) {
   .profile-layout { grid-template-columns: 1fr; }
   .profile-summary { position: static; }
 }

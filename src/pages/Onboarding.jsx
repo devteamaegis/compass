@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProgressBar from "../components/ProgressBar";
 import ChoiceCard from "../components/ChoiceCard";
+import CompassRose from "../components/art/CompassRose";
+import Icon from "../components/Icon";
 import {
   CAREER_FIELDS,
   SCENARIO_CARDS,
@@ -25,12 +27,12 @@ const SPECIAL_PROGRAMS = [
 ];
 
 const BARRIERS = [
-  { id: "first_gen", icon: "🎓", label: "First-generation student", desc: "Neither parent finished a four-year degree" },
-  { id: "care_siblings", icon: "👧", label: "I care for siblings", desc: "Regular caregiving at home" },
-  { id: "transportation", icon: "🚌", label: "Transportation is hard", desc: "No car, or limited rides" },
-  { id: "financial", icon: "💵", label: "Financial concerns", desc: "Cost affects what I can join" },
-  { id: "limited_counselor", icon: "🗂️", label: "Limited counselor access", desc: "Hard to get time with a counselor" },
-  { id: "other", icon: "✏️", label: "Something else", desc: "Tell us in your own words" },
+  { id: "first_gen", icon: "GraduationCap", label: "First-generation student", desc: "Neither parent finished a four-year degree" },
+  { id: "care_siblings", icon: "Baby", label: "I care for siblings", desc: "Regular caregiving at home" },
+  { id: "transportation", icon: "Bus", label: "Transportation is hard", desc: "No car, or limited rides" },
+  { id: "financial", icon: "Wallet", label: "Financial concerns", desc: "Cost affects what I can join" },
+  { id: "limited_counselor", icon: "UserRoundSearch", label: "Limited counselor access", desc: "Hard to get time with a counselor" },
+  { id: "other", icon: "Pencil", label: "Something else", desc: "Tell us in your own words" },
 ];
 
 const COLLEGE_GOALS = [
@@ -144,13 +146,16 @@ function Onboarding() {
   return (
     <main className="onboarding">
       <div className="onboarding-bar">
-        <span className="onboarding-brand" aria-hidden="true">🧭 Compass</span>
+        <span className="onboarding-brand">
+          <CompassRose size={22} />
+          Compass
+        </span>
         <ProgressBar percent={percent} label={`Step ${step + 1} of ${steps.length}`} />
       </div>
 
       <div className="onboarding-body" key={current}>
         {current === "basics" && (
-          <section className="step animate-in">
+          <section className="step animate-rise">
             <h1>Let's start with the basics.</h1>
             <p className="step-sub">This tells Compass which opportunities you're eligible for.</p>
 
@@ -182,7 +187,7 @@ function Onboarding() {
                   <button
                     key={grade}
                     type="button"
-                    className={`chip ${data.grade === grade ? "selected" : ""}`}
+                    className={`chip ${data.grade === grade ? "is-selected" : ""}`}
                     onClick={() => set("grade", grade)}
                     aria-pressed={data.grade === grade}
                   >
@@ -222,7 +227,7 @@ function Onboarding() {
                   <button
                     key={program}
                     type="button"
-                    className={`chip ${data.specialPrograms.includes(program) ? "selected" : ""}`}
+                    className={`chip ${data.specialPrograms.includes(program) ? "is-selected" : ""}`}
                     onClick={() => toggle("specialPrograms", program)}
                     aria-pressed={data.specialPrograms.includes(program)}
                   >
@@ -235,7 +240,7 @@ function Onboarding() {
         )}
 
         {current === "goals" && (
-          <section className="step animate-in">
+          <section className="step animate-rise">
             <h1>What are you aiming for?</h1>
             <p className="step-sub">
               Pick the fields you're drawn to. If you don't know yet, that's a real answer —
@@ -244,14 +249,19 @@ function Onboarding() {
 
             <button
               type="button"
-              className={`undecided-toggle ${data.undecided ? "selected" : ""}`}
+              className={`undecided-toggle ${data.undecided ? "is-selected" : ""}`}
               onClick={() => set("undecided", !data.undecided)}
               aria-pressed={data.undecided}
             >
-              <span aria-hidden="true">🧭</span>
-              <span>
+              <span className="undecided-icon">
+                <Icon name="Compass" size={20} />
+              </span>
+              <span className="undecided-copy">
                 <strong>I'm undecided</strong>
                 <em>Help me figure out what fits</em>
+              </span>
+              <span className="undecided-check">
+                <Icon name="Check" size={12} strokeWidth={3} />
               </span>
             </button>
 
@@ -294,7 +304,7 @@ function Onboarding() {
                   <button
                     key={goal}
                     type="button"
-                    className={`chip ${data.collegeGoal === goal ? "selected" : ""}`}
+                    className={`chip ${data.collegeGoal === goal ? "is-selected" : ""}`}
                     onClick={() => set("collegeGoal", goal)}
                     aria-pressed={data.collegeGoal === goal}
                   >
@@ -307,7 +317,7 @@ function Onboarding() {
         )}
 
         {current === "explore" && (
-          <section className="step animate-in">
+          <section className="step animate-rise">
             <h1>Let's find out what fits.</h1>
             <p className="step-sub">
               No wrong answers here. Compass reads these to suggest directions worth
@@ -363,7 +373,7 @@ function Onboarding() {
         )}
 
         {current === "schedule" && (
-          <section className="step animate-in">
+          <section className="step animate-rise">
             <h1>What does your week actually look like?</h1>
             <p className="step-sub">
               This is the part most college advice skips. Compass uses it to size your
@@ -390,7 +400,7 @@ function Onboarding() {
         )}
 
         {current === "barriers" && (
-          <section className="step animate-in">
+          <section className="step animate-rise">
             <h1>Anything making this harder?</h1>
             <p className="step-sub">
               Optional and private. Compass uses this to recommend programs built for your
@@ -425,7 +435,8 @@ function Onboarding() {
 
             {error && (
               <p className="alert alert-error" role="alert" style={{ marginTop: "20px" }}>
-                {error}
+                <Icon name="AlertCircle" size={16} />
+                <span>{error}</span>
               </p>
             )}
           </section>
@@ -438,7 +449,7 @@ function Onboarding() {
             onClick={() => go(-1)}
             disabled={step === 0}
           >
-            ← Back
+            <Icon name="ArrowLeft" size={16} /> Back
           </button>
 
           {step < steps.length - 1 ? (
@@ -448,7 +459,7 @@ function Onboarding() {
               onClick={() => go(1)}
               disabled={!canContinue}
             >
-              Continue →
+              Continue <Icon name="ArrowRight" size={16} />
             </button>
           ) : (
             <button

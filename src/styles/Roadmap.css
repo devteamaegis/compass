@@ -6,52 +6,117 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-6);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-7);
 }
 
-.roadmap-goal-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--ink-4);
-  font-weight: 600;
-  margin-bottom: var(--sp-1);
+.roadmap-summary-main { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+.roadmap-capacity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  line-height: 1.55;
+  max-width: 54ch;
 }
 
-.roadmap-progress { min-width: 280px; flex: 1; max-width: 360px; }
+.roadmap-capacity svg { flex-shrink: 0; margin-top: 3px; color: var(--clay); }
 
-.roadmap-capacity { font-size: 0.8125rem; margin-top: var(--sp-2); line-height: 1.5; }
+.roadmap-summary-progress { min-width: 260px; flex: 1; max-width: 340px; }
 
-.horizons {
+/* --------------------------------------------------------------- timeline */
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-7);
+}
+
+/* The spine. Sits behind the markers and stops at the last one. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--clay-line), var(--line) 85%);
+  border-radius: 2px;
+}
+
+.horizon { position: relative; display: flex; gap: var(--sp-5); align-items: flex-start; }
+
+.horizon-marker { position: relative; z-index: 1; flex-shrink: 0; }
+
+.horizon-glyph {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: var(--sp-5);
-  margin-bottom: var(--sp-5);
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-pill);
+  background: var(--raised);
+  border: 1px solid var(--clay-line);
+  color: var(--clay);
+  box-shadow: var(--sh-2);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
 }
+
+.horizon.is-complete .horizon-glyph {
+  background: var(--moss);
+  border-color: var(--moss);
+  color: #fff;
+}
+
+.horizon-body { flex: 1; min-width: 0; }
 
 .horizon-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-4);
-  margin-bottom: var(--sp-4);
-  padding-bottom: var(--sp-3);
+  margin-bottom: var(--sp-5);
+  padding-bottom: var(--sp-4);
   border-bottom: 1px solid var(--line);
 }
 
-.horizon-head h2 { font-size: 1.25rem; margin-bottom: 3px; }
-.horizon-head p { font-size: 0.8125rem; line-height: 1.45; }
-
-.horizon-count {
-  flex-shrink: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--navy-700);
-  background: var(--navy-50);
-  padding: 4px 11px;
-  border-radius: var(--r-pill);
+.horizon-head h2 {
+  font-size: 1.375rem;
+  margin-bottom: 4px;
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 40;
 }
 
+.horizon-head p { font-size: var(--t-xs); line-height: 1.5; }
+
+.horizon-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: var(--t-xs);
+  font-weight: 620;
+  color: var(--clay-deep);
+  background: var(--clay-tint);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.horizon-count.is-complete { background: var(--moss-tint); color: var(--moss); }
+
+/* ----------------------------------------------------------------- footer */
+
 .roadmap-footer { text-align: center; }
+.roadmap-footer svg { margin: 0 auto var(--sp-3); color: var(--clay); }
 .roadmap-footer h3 { margin-bottom: var(--sp-2); }
-.roadmap-footer p { max-width: 60ch; margin: 0 auto var(--sp-4); }
+.roadmap-footer p { max-width: 58ch; margin: 0 auto var(--sp-5); font-size: var(--t-sm); }
+
+@media (max-width: 720px) {
+  .timeline::before { display: none; }
+  .horizon { flex-direction: column; gap: var(--sp-3); }
+  .horizon-glyph { width: 42px; height: 42px; }
+  .roadmap-summary-progress { max-width: none; }
+}

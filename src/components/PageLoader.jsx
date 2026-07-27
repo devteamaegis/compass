@@ -1,9 +1,10 @@
+import CompassRose from "./art/CompassRose";
 import "../styles/components.css";
 
 function PageLoader({ message = "Loading…" }) {
   return (
     <div className="page-loader">
-      <span className="page-loader-mark" aria-hidden="true">🧭</span>
+      <CompassRose size={40} spin className="page-loader-mark" />
       <p>{message}</p>
     </div>
   );

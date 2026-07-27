@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import MentorCard from "../components/MentorCard";
 import { rankMentors } from "../lib/recommend";
+import Icon from "../components/Icon";
+import { stagger } from "../lib/motion";
 import "../styles/Feed.css";
 
 function Mentors() {
@@ -19,8 +21,9 @@ function Mentors() {
   return (
     <main className="page feed">
       <header className="page-head">
-        <h1>Mentors for you</h1>
-        <p className="sub">
+        <span className="eyebrow">Shared experience</span>
+        <h1>Mentors</h1>
+        <p className="lead">
           Matched on shared experience, not just job titles. Advice lands differently when
           it comes from someone who started where you are.
         </p>
@@ -28,7 +31,7 @@ function Mentors() {
 
       {strongMatches.length > 0 && (
         <p className="alert alert-info mentor-note">
-          <span aria-hidden="true">🤝</span>
+          <Icon name="HeartHandshake" size={16} />
           <span>
             {strongMatches.length} of these mentors share two or more experiences with
             what you told us during onboarding.
@@ -37,7 +40,7 @@ function Mentors() {
       )}
 
       <p className="alert alert-info mentor-note">
-        <span aria-hidden="true">ℹ️</span>
+        <Icon name="Info" size={16} />
         <span>
           These are sample profiles for the MVP, not real people you can contact yet.
           Requesting an introduction saves your interest so we know who to recruit first.
@@ -45,13 +48,14 @@ function Mentors() {
       </p>
 
       <div className="feed-grid feed-grid-mentors">
-        {mentors.map((mentor) => (
+        {mentors.map((mentor, index) => (
+          <div key={mentor.id} className="reveal is-visible" style={stagger(index, 55)}>
           <MentorCard
-            key={mentor.id}
             mentor={mentor}
             requested={requested.includes(mentor.id)}
             onRequest={(id) => toggleInList("mentorRequests", id)}
           />
+          </div>
         ))}
       </div>
     </main>
