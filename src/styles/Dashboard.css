@@ -1,0 +1,132 @@
+.dashboard {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #374151;
+  padding: 50px 60px;
+}
+
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 40px;
+}
+
+.dash-header h1 {
+  font-size: 2.2rem;
+  color: #1E3A5F;
+  margin-bottom: 6px;
+}
+
+.goal-sub {
+  color: #2EC4B6;
+  font-weight: 600;
+}
+
+.logout-btn {
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid #1E3A5F;
+  background: white;
+  color: #1E3A5F;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #1E3A5F;
+  color: white;
+}
+
+.primary-btn {
+  margin-top: 20px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 14px;
+  background: #1E3A5F;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.dash-card {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+}
+
+.dash-card h2 {
+  color: #1E3A5F;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+
+.timeline-group {
+  margin-bottom: 22px;
+}
+
+.timeline-group h3 {
+  color: #64748b;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+
+.timeline-group ul {
+  list-style: none;
+}
+
+.task {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  border-left: 4px solid;
+}
+
+.task.current {
+  background: #eef4fb;
+  border-color: #2EC4B6;
+  color: #1E3A5F;
+}
+
+.task.future {
+  background: #fdf8ec;
+  border-color: #FFC857;
+  color: #374151;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: #eef4fb;
+  color: #1E3A5F;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tag.gold {
+  background: #fdf3da;
+  color: #92650b;
+}
+
+@media (max-width: 900px) {
+  .dashboard { padding: 30px 20px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .dash-header { flex-direction: column; gap: 16px; }
+}

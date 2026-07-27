@@ -1,0 +1,24 @@
+.loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f8fafc;
+  color: #1E3A5F;
+  gap: 20px;
+}
+
+.compass-spin {
+  font-size: 60px;
+  animation: spin 2s linear infinite;
+}
+
+.loading h1 {
+  font-size: 1.6rem;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,85 @@
+.mentors {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 50px 60px;
+  color: #374151;
+}
+
+.mentors h1 {
+  color: #1E3A5F;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.sub {
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+.mentor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.mentor-card {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.mentor-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #2EC4B6;
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.mentor-card h3 {
+  color: #1E3A5F;
+}
+
+.mentor-career {
+  color: #2EC4B6;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.mentor-lang {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.mentor-bio {
+  font-size: 0.85rem;
+  color: #374151;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.mentor-card button {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #1E3A5F;
+  border-radius: 12px;
+  background: white;
+  color: #1E3A5F;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mentor-card button:hover {
+  background: #1E3A5F;
+  color: white;
+}
